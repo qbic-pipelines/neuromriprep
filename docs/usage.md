@@ -55,7 +55,7 @@ Run a small representative participant/session first. For repeated sessions of o
 
 ## 3. Create required local policy files
 
-These files are not shipped and their directory is Git-ignored. Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
+Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
 
 ```bash
 mkdir -p assets/input_pipeline
