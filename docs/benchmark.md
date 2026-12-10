@@ -12,6 +12,14 @@ _Böhme (2026), Figure 3.3, printed p. 49. This is the thesis diagram: its BIDS 
 
 ## Setup and execution
 
+### 1. Prepare benchmark inputs
+
+Follow the common [environment setup](#1-check-prerequisites-and-clone-the-pipeline), [DICOM naming](#2-organize-the-input-dicom-data), [conversion configuration](#3-create-the-samplesheet-and-study-configuration), and [local policy-file setup](#4-create-the-local-validation-policies). Use a small representative subset from one study and create a samplesheet csv file that looks like this: 
+
+```csv
+project,dicom_dir
+STUDY,/data/study/dicom/STUDY_001_S01
+STUDY,/data/study/dicom/STUDY_002_S01
 For a dedicated `benchmark.config`, minimal parameter file, and end-to-end commands, follow the [README benchmark walkthrough](../README.md#defacing-benchmark). The instructions below show the alternative of extending an existing production configuration.
 
 1. Complete the common [technical setup](usage.md): samplesheet, conversion configuration, ignore files, compatible scratch storage, and Apptainer.
