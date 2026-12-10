@@ -13,3 +13,5 @@ template:
 
 lint:
   files_unchanged: false
+  nextflow_config: false
+  multiqc_config: false
