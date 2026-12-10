@@ -1,4 +1,12 @@
-# nf-core/neuromriprep: Citations
+# neuromriprep: Citations
+
+The consolidated bibliography is in the [README references](README.md#references), including MRIQC, fMRIPrep, BIDS, and thesis attribution. The legacy tool references below are retained for provenance; FastQC and MultiQC are not stages of the current MRI workflow, and packaging references do not imply use in every run.
+
+## FAIR-oriented research data management
+
+> Sezer, Z. H., Krüger, J., Goll, N., Kimmig, A.-C. S., Derntl, B., Kuhn Cuellar, L., Schwitalla, C., Boehme, L., & Nahnsen, S. (2026). _de.NBI Cloud Enables FAIR-oriented Management and Reproducible Workflows for Sensitive Bioimage Data in Mental Health Studies_. 18th International Workshop on Science Gateways (IWSG2026). Zenodo. [doi:10.5281/zenodo.22099332](https://doi.org/10.5281/zenodo.22099332).
+
+The paper describes the IRTG 2804 de.NBI/QBiC infrastructure and discusses neuromriprep in §V. It is an infrastructure reference, not a release DOI for this repository. For the related NFDI goals, see the official [NFDI4BIOIMAGE consortium description](https://www.nfdi.de/consortia-nfdi4bioimage/?lang=en).
 
 ## [nf-core](https://pubmed.ncbi.nlm.nih.gov/32055031/)
 
@@ -13,12 +21,10 @@
 - [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
 > Andrews, S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online].
-> 
 
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 
 > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
-> 
 
 ## Software packaging/containerisation tools
 
@@ -41,4 +47,3 @@
 - [Singularity](https://pubmed.ncbi.nlm.nih.gov/28494014/)
 
   > Kurtzer GM, Sochat V, Bauer MW. Singularity: Scientific containers for mobility of compute. PLoS One. 2017 May 11;12(5):e0177459. doi: 10.1371/journal.pone.0177459. eCollection 2017. PubMed PMID: 28494014; PubMed Central PMCID: PMC5426675.
-  >
