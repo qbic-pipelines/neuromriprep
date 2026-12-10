@@ -58,44 +58,6 @@ STUDY,/data/study/dicom/STUDY_002_S01
 
 Each selected subject/session must produce an original `anat/*_T1w.nii.gz` image after conversion. Missing anatomical directories or nonmatching files yield no benchmark inputs for that row. Avoid duplicate rows. This mode starts from DICOM, not pre-existing NIfTI/BIDS directories; the samplesheet selects the cohort. Production participant lists, stop/skip flags, and `deface_tool` do not limit the four-method comparison.
 
-### 2. Configure the benchmark environment
-
-Save `benchmark.config`, replacing the paths with compatible images available on every execution node:
-
-```groovy
-process {
-    withName: 'DCM2BIDS_CONFIG|DCM2BIDS_POSTPROC|MERGE_BIDS_DATASET|BIDSIGNORE' {
-        ext.container = '/srv/containers/docker-curl-jq.sif'
-    }
-    withName: 'DCM2BIDS' {
-        ext.container = '/srv/containers/dcm2bids_3.2.0.sif'
-    }
-    withName: 'BIDS_VALIDATOR' {
-        ext.container = '/srv/containers/bidsvalidator_bash.sif'
-    }
-    withName: 'PYDEFACE' {
-        ext.container = '/srv/containers/pydeface_3.0.sif'
-    }
-    withName: 'MRI_DEFACE' {
-        ext.container = '/srv/containers/mri_deface.sif'
-    }
-    withName: 'FSL_DEFACE' {
-        ext.container = '/srv/containers/fsl_deface.sif'
-    }
-    withName: 'AFNI_REFACER' {
-        ext.container = '/srv/containers/afni_refacer_pennlinc.sif'
-    }
-    withName: 'DEFACE_QC_RENDER|DEFACE_METRICS' {
-        ext.container = '/srv/containers/deface_benchmark.sif'
-    }
-    withName: 'DEFACE_DETECTOR' {
-        ext.container = '/srv/containers/deface_detector.sif'
-    }
-    withName: 'PYDEFACE|MRI_DEFACE|FSL_DEFACE|AFNI_REFACER' {
-        maxForks = 1
-    }
-}
-```
 
 These are example filenames, not bundled images or verified version identifiers. The helper image needs Bash, jq, and GNU coreutils. MRI Deface needs its brain/face templates; defaults are `/opt/mri_deface/talairach_mixed_with_skull.gca` and `/opt/mri_deface/face.gca` inside its image. Override `mri_deface_brain_template` and `mri_deface_face_template` in the parameter file if necessary, using paths visible inside the container.
 
