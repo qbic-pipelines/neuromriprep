@@ -4,9 +4,6 @@
 
 To run qbic-pipelines/neuromriprep on your machine or HPC environment, check if the necessary tools are installed:
 
-
-Check the installed tools:
-
 ```bash
 java -version
 nextflow -version
