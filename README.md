@@ -101,36 +101,6 @@ These are example filenames, not bundled images or verified version identifiers.
 
 The rendering/metrics and detector images must provide the dependencies described in the [benchmark setup guide](docs/benchmark.md#setup-and-execution). `MERGE_BENCHMARK` runs Python 3 with pandas on its execution host because it has no container directive; install those there or set a suitable `container` for that process. Add your site's executor and storage settings for HPC. The example allows one task **per defacer** concurrently, not one task for the entire workflow.
 
-### 3. Execute and resume
-
-Save `benchmark_params.yaml`:
-
-```yaml
-mode: benchmark_defacing
-input: /data/study/benchmark_samplesheet.csv
-outdir: /data/study/benchmark-results
-dcm2bids_config: /data/study/dcm2bids_config.json
-```
-
-Run from the repository root, using a separate work directory on the tested reflink-capable filesystem:
-
-```bash
-nextflow run . -profile apptainer -c benchmark.config \
-  -params-file benchmark_params.yaml \
-  -work-dir /scratch/neuromriprep-benchmark-work
-```
-
-To resume after correcting a failure, rerun the same command with `-resume`. Retain `.nextflow/` and the work directory. The production warning allowlist and optional output-patch subworkflow are not used in this mode; inspect the validator log in its task directory.
-
-### 4. Review the comparison
-
-Under `/data/study/benchmark-results`, inspect:
-
-- `benchmark_defacing/qc/*.png`: compare original and defaced images for residual facial structure and unwanted tissue removal.
-- `benchmark_defacing/metrics/benchmark_per_subject_method.csv`: check completeness and individual results before interpreting `benchmark_defacing/summary/benchmark_summary_by_method.csv`.
-- `benchmark_defacedet/defacedet/<method>/*.deface_qc.json` and `*.deface_qc_pass.txt`: detector scores and decisions at the wrapper's threshold of **0.5**. The thesis's subsequent analysis used **0.85**, which is not the runtime default.
-
-Require a result for every intended image and all four methods. Verify where the defaced images were published: the current publisher has a [method-specific layout limitation](docs/output.md#benchmark-outputs), while individual task directories retain their outputs. High detector scores and small image differences do not establish successful anonymization; combine them with visual review before selecting a production defacer. See the [full benchmark guide](docs/benchmark.md) for interpretation and limitations.
 
 ## Synthetic diagrams of MRI images
 
