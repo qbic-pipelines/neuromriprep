@@ -109,7 +109,7 @@ process {
 }
 ```
 
-## 6. Create a parameter file
+## 5. Create a parameter file
 
 Create `bids_filter.json` containing `{}` for an unrestricted filter, or supply a study-reviewed fMRIPrep BIDS filter. The repository's default `assets/empty_bids_filter.json` is absent, so an explicit file is required.
 
