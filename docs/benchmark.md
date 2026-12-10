@@ -1,4 +1,10 @@
-# Defacing benchmark
+# Defacing benchmark workflow
+This workflow applies defacing to a set of anatomical images, not functional images or field maps, using 4 different tools: PyDeface, MRI Deface, FSL Deface, and AFNI Refacer. The purpose of the workflow is to compare different defacing methods on a representative subset of a larger dataset that should be processed and anonymized to select the method that works best on the respective dataset.
+![Synthetic diagrams of MRI images: cartoon sagittal and axial views before and after conceptual facial removal, with orange overlays. Not experimental data; not to scale.](docs/images/pydeface-example.png)
+
+_Figure 1: Facial feature removal illustration. Panels **A–C** show a sagittal view and **D–F** an axial view. Columns show schematic anatomy before facial removal, after removal, and with the illustrative removal region highlighted in orange. These simplified, AI-generated cartoon diagrams explain the concept of defacing. The diagrams are not to scale._
+
+[Figure caption, provenance and limitations](docs/images/synthetic-defacing-example.md).
 
 `--mode benchmark_defacing` compares PyDeface, MRI Deface, FSL Deface, and AFNI Refacer on the same converted anatomical inputs. It performs its own DICOM conversion, postprocessing, merge, ignore handling, and validation, then selects original compressed `*_T1w.nii.gz` files from each subject/session `anat/` directory. It does not run MRIQC or fMRIPrep.
 
