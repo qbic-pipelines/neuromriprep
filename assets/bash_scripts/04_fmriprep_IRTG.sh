@@ -5,13 +5,13 @@
 # ----------------------------------------------------------------------
 # This script was created by Ann-Christin Kimmig and reviewed by Bernd Kardatzki for the IRTG2804 projects.
 # It runs fMRIprep on a given BIDS-dataset using FMRIPREP 24.1.1 in Apptainer/Singularity.
-# TEMPLATEFLOW_HOME is needed to retrieve output space maps, as internet access within clinic network is difficult, 
+# TEMPLATEFLOW_HOME is needed to retrieve output space maps, as internet access within clinic network is difficult,
 # so instead it refers to locally stored maps on the server.
 # Make sure that you initialized this path once in your terminal, after that it will be saved for the future:
 #  export TEMPLATEFLOW_HOME=/nic/sw/IRTG/templateflow
 #  export APPTAINERENV_TEMPLATEFLOW_HOME=/templateflow
 #
-# The script: 
+# The script:
 # - performs preprocessing using fMRIPrep 24.1.1, default settings do not include generation of unbiased T1w template over multiple runs,
 #  for this enable -l, should be generally sufficient though if no longitudinal T1w analysis is planned with this data
 # - can be run for specific participants, sessions and datatypes using vpn-lists and bids-filter-files
@@ -68,7 +68,7 @@ function Usage(){
 # Parsing input arguments
 while getopts ":ht:o:v:f:ls:" OPT; do
     case $OPT in
-        # Option -h: Show usage and exit		
+        # Option -h: Show usage and exit
         h ) Usage; exit 0 ;;
         # Option -t: Adapt number of threads per process
         t ) OMP_THREADS="$OPTARG" ;;
@@ -171,7 +171,7 @@ echo "Starting fMRIPrep..."
 for subject in $PARTICIPANT_LABELS_STR; do
     # Display the participant label being processed
     echo "Processing participant: $subject"
-    
+
     # Run the Apptainer command for each subject with the dynamic output spaces
     apptainer run --cleanenv \
         -B "$TEMPLATEFLOW_HOME:$APPTAINERENV_TEMPLATEFLOW_HOME" \

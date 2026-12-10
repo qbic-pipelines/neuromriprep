@@ -5,20 +5,7 @@
   </picture>
 </h1>
 
-- [![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-- [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
-[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
-- [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
-
-**qbic-pipelines/neuromriprep** is a modular Nextflow pipeline for preprocessing and defacing human structural and functional MRI data.  It integrates established neuroimaging tools that convert scanner-derived DICOM data to organized BIDS datasets, assess image quality, and separately publish defaced anatomical images. A complementary benchmark workflow evaluates different defacing methods on provided inputs. The implementation and its initial evaluation are described in [Böhme's thesis (PDF)](assets/Master_Thesis_neuromriprep_LorenaBoehme.pdf).
-
-## Pipeline production workflow
-
-![Metro diagram of DICOM conversion, BIDS validation and QC, MRIQC, fMRIPrep, and anatomical defacing, with automated stages and human review points.](docs/images/thesis-production-metro.png)
-
-_Production workflow from Böhme (2026), Figure 3.1, printed p. 40. The workflow diagram shows PyDeface as the default defacing tool. The current production workflow allows four defacer choices. [Figure source details](docs/images/README.md)._
-
-MRIQC, fMRIPrep, and defacing branch from the merged BIDS dataset and can run concurrently. Default stop flags enable conversion and validation only. The staged commands below provide review checkpoints.
+**neuromriprep** is a modular **Nextflow DSL2 workflow for converting, validating, quality-assessing, preprocessing, and defacing human structural and functional MRI data**. Developed for the IRTG 2804 research setting, it integrates established neuroimaging applications with study-specific acquisition mappings, metadata transformations, and quality-control policies. Its scientific contribution is a reproducible processing framework that connects scanner-derived DICOM data to organized BIDS datasets, image-quality reports, preprocessing derivatives, and separately published defaced anatomical images. A complementary benchmark workflow evaluates alternative defacing methods on matched inputs. The implementation and its initial evaluation are described in [Böhme's thesis](docs/pipeline.md#thesis-and-source-notes).
 
 The production workflow begins with a samplesheet of DICOM participant/session directories and a study-specific **dcm2bids** configuration. Subject, session, and project metadata accompany the processing channels. Conversion maps scanner series to [BIDS](https://doi.org/10.1038/sdata.2016.44) datatypes, suffixes, and acquisition entities; per-input configuration generation adjusts supported field-map identifiers for session context. Defined post-processing rules then prepare the converted outputs for assembly into a common dataset. These rules encode institutional acquisition conventions and must be reviewed when adapting the workflow to another study. The current entry point accepts DICOM directories, and all samplesheet rows are merged into one dataset.
 
@@ -30,13 +17,7 @@ Three independently controlled processing branches consume the same post-gate BI
 - **Anatomical and functional preprocessing:** [fMRIPrep](https://doi.org/10.1038/s41592-018-0235-4) performs its input-dependent preprocessing workflows and produces derivatives, confound estimates, and visual reports. The wrapper supplies participant selection, a BIDS filter, FreeSurfer licensing, and TemplateFlow resources; its default requested standard spaces are `MNI152NLin2009cAsym` and `MNI152NLin6Asym`. Statistical modeling and interpretation of fMRI effects remain downstream analysis tasks.
 - **Anatomical defacing:** one selected method—**PyDeface, AFNI Refacer, MRI Deface, or FSL Deface**—processes anatomical images and publishes modified volumes separately. MRIQC and fMRIPrep use the original BIDS inputs, not the outputs of this defacing branch. Defacing therefore supports preparation for sharing but does not itself remove every identifying metadata field, replace source images, or certify protection against re-identification.
 
-## Defacing benchmark workflow
-
-The `benchmark_defacing` mode helps select and review a defacing method for your study. It converts DICOM to BIDS, applies **PyDeface, AFNI Refacer, MRI Deface, and FSL Deface** to the same original T1w images, and compares their outputs using visual renderings, voxel/intensity-change metrics, and automated detector scores to assess facial removal and unintended image modification. The Detector classifications are not a substitute for visual assessment and should not be used as the only metric to decide on a defacing tool. The benchmark workflow does not run MRIQC or fMRIPrep. It has its own conversion and validation path and does not invoke the production gate. See the [benchmark walkthrough](#defacing-benchmark)
-
-![Thesis metro diagram comparing PyDeface, AFNI Refacer, MRI Deface, and FSL Deface, with rendering, metrics, and automated detection.](docs/images/thesis-benchmark-metro.png)
-
-_Benchmark workflow from Böhme (2026), Figure 3.3, printed p. 49. The BIDS QC gate shown in this thesis diagram is not executed by the current benchmark code; validation runs without production-gate enforcement. [Figure source details](docs/images/README.md)._
+The separate **defacing benchmark** applies all four methods to the same original T1-weighted images and pairs each output with its source image. Standardized renderings, voxel/intensity-change metrics, and automated detector scores provide complementary evidence for assessing facial removal and unintended image modification. Per-image results and method-level summaries support study-specific selection and review; detector classifications are not a substitute for visual assessment. The benchmark has its own conversion and validation path and does not invoke the production gate. See the [benchmark walkthrough](#defacing-benchmark).
 
 [Nextflow](https://doi.org/10.1038/nbt.3820) coordinates dependencies, concurrent tasks, resource requests, caching, and resumable execution, while containerized applications and explicit study configurations support repeatable processing. Stop/skip controls allow staged runs with human review between invocations; enabling all branches permits concurrent execution rather than enforcing a sequential MRIQC → fMRIPrep → defacing chain. Reproduction requires preservation of the workflow revision, inputs, configurations, container identities, reference resources, and execution records. This nf-core-derived development pipeline is not an official nf-core release: institutional paths, storage requirements, and [current implementation limitations](docs/pipeline.md#current-development-limitations) still require site-specific preparation. Its architecture supports adaptation and parallel execution, but cross-site portability and scaling are not established by the initial evaluation alone.
 
@@ -44,12 +25,107 @@ _Benchmark workflow from Böhme (2026), Figure 3.3, printed p. 49. The BIDS QC g
 
 [Sezer et al. (2026)](https://doi.org/10.5281/zenodo.22099332) describe the IRTG 2804 infrastructure built by QBiC and collaborators on the **de.NBI Cloud**, and identify neuromriprep as an MRI workflow use case. The architecture combines controlled-access computation, OMERO image management, linked study metadata, and containerized Nextflow workflows. Here, neuromriprep provides MRI conversion, validation, preprocessing, and defacing; storage, access control, and metadata services belong to the surrounding infrastructure.
 
+This approach aligns with **NFDI4BIOIMAGE** goals for interoperable formats, metadata, and reproducible image analysis. That is a conceptual alignment: the paper describes a de.NBI/QBiC deployment, not an NFDI-operated service. See [NFDI’s consortium overview](https://www.nfdi.de/consortia-nfdi4bioimage/?lang=en), [workflow/infrastructure boundaries](docs/pipeline.md#fair-oriented-infrastructure-and-nfdi-context), and the [full citation](CITATIONS.md#fair-oriented-research-data-management).
+
+## Pipeline production workflow
+
+![Metro diagram of DICOM conversion, BIDS validation and QC, MRIQC, fMRIPrep, and anatomical defacing, with automated stages and human review points.](docs/images/thesis-production-metro.png)
+
+_Production workflow from Böhme (2026), Figure 3.1, printed p. 40. The thesis diagram shows PyDeface; the current production workflow allows four defacer choices. [Figure source details](docs/images/README.md)._
+
+MRIQC, fMRIPrep, and defacing branch from the merged BIDS dataset and can run concurrently. Default stop flags enable conversion and validation only; the staged commands below provide review checkpoints.
+
+## Container profiles
+
+Container selection is centralized in `conf/modules.config`; each process receives its image from a named `*_container` pipeline parameter. The existing institutional SIF image locations remain the defaults; DeepDefacer retains its legacy site-specific path. Use `-profile irtg` for the restricted clinical Apptainer deployment (`-profile apptainer` remains a compatible generic alias). `-profile docker` supplies Docker images for MRIQC and fMRIPrep; for other modules, provide compatible Docker image references for the process parameters used by the selected workflow. See the [container setup guide](docs/usage.md#5-configure-images-resources-and-reference-data) for the complete mapping and examples.
+
+## Defacing benchmark
+
+The `benchmark_defacing` mode applies PyDeface, AFNI Refacer, MRI Deface, and FSL Deface to the same converted anatomical T1w images. It compares outputs using visual renderings, voxel and intensity-change metrics, and an automated detector. Detector results support review but are not a substitute for visual assessment or a standalone privacy measure. Benchmark mode has its own conversion and validation path, does not invoke the production QC gate, and does not run MRIQC or fMRIPrep.
+
+![Thesis metro diagram comparing PyDeface, AFNI Refacer, MRI Deface, and FSL Deface, with rendering, metrics, and automated detection.](docs/images/thesis-benchmark-metro.png)
+
+_Benchmark workflow from Böhme (2026), Figure 3.3, printed p. 49. The BIDS QC gate shown in this thesis diagram is not executed by the current benchmark code; validation runs without production-gate enforcement. [Figure source details](docs/images/README.md)._
+
+### 1. Prepare benchmark inputs
+
+Follow the common [environment setup](#1-check-prerequisites-and-clone-the-pipeline), [DICOM naming](#2-organize-the-input-dicom-data), [conversion configuration](#3-create-the-samplesheet-and-study-configuration), and [local policy-file setup](#4-create-the-local-validation-policies). Use a small representative subset from one study and save `/data/study/benchmark_samplesheet.csv`:
+
+```csv
+project,dicom_dir
+STUDY,/data/study/dicom/STUDY_001_S01
+STUDY,/data/study/dicom/STUDY_002_S01
+```
+
+Each selected subject/session must produce an original `anat/*_T1w.nii.gz` image after conversion. Missing anatomical directories or nonmatching files yield no benchmark inputs for that row. Avoid duplicate rows. This mode starts from DICOM, not pre-existing NIfTI/BIDS directories; the samplesheet selects the cohort. Production participant lists, stop/skip flags, and `deface_tool` do not limit the four-method comparison.
+
+### 2. Configure the benchmark environment
+
+Save `benchmark_params.yaml`, replacing the paths with compatible images available on every execution node:
+
+```yaml
+mode: benchmark_defacing
+input: /data/study/benchmark_samplesheet.csv
+outdir: /data/study/benchmark-results
+dcm2bids_config: /data/study/dcm2bids_config.json
+dcm2bids_config_container: /srv/containers/docker-curl-jq.sif
+dcm2bids_container: /srv/containers/dcm2bids_3.2.0.sif
+dcm2bids_output_patch_container: /srv/containers/dcm2bids_3.2.0.sif
+dcm2bids_postproc_container: /srv/containers/docker-curl-jq.sif
+merge_bids_dataset_container: /srv/containers/docker-curl-jq.sif
+bidsignore_container: /srv/containers/docker-curl-jq.sif
+bidsvalidator_container: /srv/containers/bidsvalidator_bash.sif
+pydeface_container: /srv/containers/pydeface_3.0.sif
+mri_deface_container: /srv/containers/mri_deface.sif
+fsl_deface_container: /srv/containers/fsl_deface.sif
+afni_refacer_container: /srv/containers/afni_refacer_pennlinc.sif
+deface_qc_render_container: /srv/containers/deface_benchmark.sif
+deface_metrics_container: /srv/containers/deface_benchmark.sif
+deface_detector_container: /srv/containers/deface_detector.sif
+merge_benchmark_container: /srv/containers/deface_benchmark.sif
+```
+
+Save `benchmark.config` for resource settings:
+
+```groovy
+process {
+    withName: 'PYDEFACE|MRI_DEFACE|FSL_DEFACE|AFNI_REFACER' {
+        maxForks = 1
+    }
+}
+```
 
 These are example filenames, not bundled images or verified version identifiers. The helper image needs Bash, jq, and GNU coreutils. MRI Deface needs its brain/face templates; defaults are `/opt/mri_deface/talairach_mixed_with_skull.gca` and `/opt/mri_deface/face.gca` inside its image. Override `mri_deface_brain_template` and `mri_deface_face_template` in the parameter file if necessary, using paths visible inside the container.
 
-The rendering/metrics and detector images must provide the dependencies described in the [benchmark setup guide](docs/benchmark.md#setup-and-execution). `MERGE_BENCHMARK` runs Python 3 with pandas on its execution host because it has no container directive; install those there or set a suitable `container` for that process. Add your site's executor and storage settings for HPC. The example allows one task **per defacer** concurrently, not one task for the entire workflow.
+The rendering/metrics and detector images must provide the dependencies described in the [benchmark setup guide](docs/benchmark.md#setup-and-execution). The `MERGE_BENCHMARK` image must include Python 3 and pandas. Add your site's executor and storage settings for HPC. The example allows one task **per defacer** concurrently, not one task for the entire workflow.
 
+### 3. Execute and resume
 
+Run from the repository root, using a separate work directory with enough capacity for staged and merged BIDS copies. Dataset assembly uses reflinks when supported and falls back to ordinary copies:
+
+```bash
+nextflow run . -profile apptainer -c benchmark.config \
+  -params-file benchmark_params.yaml \
+  -work-dir /scratch/neuromriprep-benchmark-work
+```
+
+To resume after correcting a failure, rerun the same command with `-resume`. Retain `.nextflow/` and the work directory. The production warning allowlist and optional output-patch subworkflow are not used in this mode; inspect the validator log in its task directory.
+
+### 4. Review the comparison
+
+Under `/data/study/benchmark-results`, inspect:
+
+- `benchmark_defacing/qc/*.png`: compare original and defaced images for residual facial structure and unwanted tissue removal.
+- `benchmark_defacing/metrics/benchmark_per_subject_method.csv`: check completeness and individual results before interpreting `benchmark_defacing/summary/benchmark_summary_by_method.csv`.
+- `benchmark_defacedet/defacedet/<method>/*.deface_qc.json` and `*.deface_qc_pass.txt`: detector scores and decisions at the wrapper's threshold of **0.5**. The thesis's subsequent analysis used **0.85**, which is not the runtime default.
+
+Require a result for every intended image and all four methods. Verify where the defaced images were published: the current publisher has a [method-specific layout limitation](docs/output.md#benchmark-outputs), while individual task directories retain their outputs. High detector scores and small image differences do not establish successful anonymization; combine them with visual review before selecting a production defacer. See the [full benchmark guide](docs/benchmark.md) for interpretation and limitations.
+
+## Example output
+
+![Example PyDeface output showing sagittal, coronal, and axial slices of a defaced anatomical MRI.](docs/images/thesis-pydeface-example.png)
+
+_PyDeface example from Böhme (2026), Figure 3.2, printed p. 48: sagittal, coronal, and axial slices. [Figure source details](docs/images/README.md)._
 
 ## Step-by-step technical guide
 
@@ -57,7 +133,7 @@ Replace `/data`, `/srv`, and `/scratch` with paths accessible on your execution 
 
 ### 1. Check prerequisites and clone the pipeline
 
-Use Linux, Nextflow >=25.04.0, compatible Java, and Apptainer. The MRIQC/fMRIPrep wrappers require Apptainer-style execution; Docker or Conda alone is insufficient.
+Use Linux, Nextflow >=25.04.0, compatible Java, and the selected container runtime. The IRTG clinical profile uses Apptainer with approved local SIF images: `-profile irtg`. Docker is available as an alternative profile; consult the [container setup guide](docs/usage.md#5-configure-images-resources-and-reference-data) for image requirements and process overrides.
 
 ```bash
 java -version
@@ -70,12 +146,12 @@ git rev-parse HEAD
 
 Record the commit. The bundled `test`/`test_full` profiles are template configurations, not MRI smoke tests.
 
-Defaults request 16 CPUs/30 GB for MRIQC participant processing and 16 CPUs/60 GB per fMRIPrep task. Allow for concurrent branches. Dataset assembly requires GNU `cp --reflink=always`; test your scratch filesystem (there is no copy fallback):
+Defaults request 16 CPUs/30 GB for MRIQC participant processing and 16 CPUs/60 GB per fMRIPrep task. Allow for concurrent branches. Dataset assembly uses GNU `cp --reflink=auto`: it uses copy-on-write where supported and falls back to ordinary copies. Ensure scratch has enough free space for that fallback:
 
 ```bash
 mkdir -p /scratch/neuromriprep-work
 printf 'reflink check\n' > /scratch/neuromriprep-work/reflink-source.txt
-cp --reflink=always /scratch/neuromriprep-work/reflink-source.txt /scratch/neuromriprep-work/reflink-copy.txt
+cp --reflink=auto /scratch/neuromriprep-work/reflink-source.txt /scratch/neuromriprep-work/reflink-copy.txt
 ```
 
 ### 2. Organize the input DICOM data
@@ -119,7 +195,7 @@ All rows form one study dataset. Start small, avoid duplicate participant/sessio
 
 Obtain a reviewed `dcm2bids_config.json` for your scanner protocol. Its `descriptions` array defines series matching, BIDS entities, and field-map associations. Check the pipeline’s [session-specific field-map edits and postprocessing](docs/pipeline.md#production-stages) against your acquisitions.
 
-For fMRIPrep, provide a valid FreeSurfer `license.txt` and `bids_filter.json` (`{}` for unrestricted input, or a reviewed acquisition filter). The default filter is absent; the `ses01`/`ses02` aliases use institutional paths.
+For fMRIPrep, provide a valid FreeSurfer `license.txt`. The default BIDS filter is the included empty JSON (`{}`), which allows unrestricted BIDS queries; set `fmriprep_bids_filter` to a study-reviewed JSON file to select a subset of acquisitions. The `ses01`/`ses02` aliases resolve to institutional paths.
 
 ### 4. Create the local validation policies
 
@@ -136,41 +212,25 @@ Use one entry per line: `bidsignore_list.txt` adds validation exclusions; `bidsi
 
 ### 5. Configure containers and resources
 
-Save as `site.config`, using existing SIF images from your site maintainer and a populated TemplateFlow cache. The helper image needs Bash, jq, and GNU coreutils; the validator needs Bash and `bids-validator`.
+For the default IRTG deployment, use the approved SIF paths configured in the pipeline. If your site stores the SIF files elsewhere, add the relevant `*_container` overrides to `params.yaml`. The helper image needs Bash, jq, and GNU coreutils; the validator needs Bash and `bids-validator`.
+
+The container parameters in `params.yaml` can override the centralized IRTG defaults. With `-profile docker`, the pipeline has upstream `nipreps/mriqc` and `nipreps/fmriprep` image defaults. Nextflow passes these image references to Docker; when an image is not already present locally, Docker pulls it from its registry (Docker Hub for the `nipreps/...` names). The host therefore needs access to the registry unless the images have been staged locally.
+
+The other modules do not automatically use `nipreps` images. Their defaults remain the configured IRTG `.sif` paths, so a Docker run must override the image parameter for every other enabled process with a compatible Docker image. Three Dockerfiles in [`assets/examples/docker-solidfox/`](assets/examples/docker-solidfox/README.md) were used to build the local test images for the conversion/helper tasks, BIDS validator, and PyDeface. A Dockerfile is a build recipe; it is not referenced directly by Nextflow. The build creates a tagged image, and [`container-params.yaml`](assets/examples/docker-solidfox/container-params.yaml) maps those image tags to the pipeline's per-process container parameters. See the linked inventory for the exact module-to-image mapping, versions, build commands, and test status. The `hauser/*` tags are local examples, not public registry references; build them first or replace them with images available to your Docker engine.
+
+Put `ext.templateflow_host` and resource overrides in `site.config`, separately from the container parameters:
 
 ```groovy
 process {
-    withName: 'DCM2BIDS_CONFIG|DCM2BIDS_POSTPROC|MERGE_BIDS_DATASET|BIDSIGNORE' {
-        ext.container = '/srv/containers/docker-curl-jq.sif'
-    }
-    withName: 'DCM2BIDS|DCM2BIDS_OUTPUT_PATCH' {
-        ext.container = '/srv/containers/dcm2bids_3.2.0.sif'
-    }
-    withName: 'BIDS_VALIDATOR' {
-        ext.container = '/srv/containers/bidsvalidator_bash.sif'
-    }
-    withName: 'BIDS_QC_GATE' {
-        ext.container = '/srv/containers/python_3.11.14-trixie.sif'
-    }
     withName: 'FMRIPREP' {
-        ext.container = '/srv/containers/fmriprep_24.1.1.sif'
         ext.templateflow_host = '/srv/templateflow'
         cpus = 16
         memory = '60 GB'
         maxForks = 1
     }
-    withName: 'PYDEFACE' {
-        ext.container = '/srv/containers/pydeface_3.0.sif'
-        maxForks = 1
-    }
-    withName: 'MRIQC_PARTICIPANT' {
-        cpus = 16
-        memory = '30 GB'
-    }
+    withName: 'PYDEFACE' { maxForks = 1 }
 }
 ```
-
-Use `ext.container`; most declared `*_container` parameters are unwired. MRIQC participant uses `mriqc_container` below, but **MRIQC group hard-codes `/nic/sw/IRTG/sif/mriqc_25.0.0rc0.sif`**. Provide that image at that path or adapt the wrapper; changing the participant parameter does not fix group processing.
 
 For HPC, add the scheduler executor, queue/account, and storage bindings; otherwise execution is local. This example limits fMRIPrep to one concurrent task.
 
@@ -193,7 +253,6 @@ skip_fmriprep: false
 mriqc_vpn_file: null
 fmriprep_vpn_file: null
 pydeface_vpn_file: null
-mriqc_container: /srv/containers/mriqc_25.0.0rc0.sif
 fmriprep_fs_license: /data/study/license.txt
 fmriprep_bids_filter: /data/study/bids_filter.json
 ignore_fmriprep_fail: false
@@ -205,7 +264,7 @@ Null lists select all participants and override missing institutional files. `ig
 Resolve and inspect the configuration before running:
 
 ```bash
-nextflow config . -profile apptainer -c site.config -flat > resolved.config.txt
+nextflow -c site.config config . -profile irtg -flat > resolved.config.txt
 ```
 
 This checks configuration resolution, not data or image availability.
@@ -266,9 +325,9 @@ Archive the commit, parameters/configuration, image identities, and reports. Con
 
 ## Credits and support
 
-Contributors include [Luis Kuhn Cuellar](https://github.com/luiskuhn), [Mahnaz Azimi](https://github.com/mahnazazimi), [Carolin Schwitalla](https://github.com/CaroAMN), and [Lorena Böhme](https://github.com/loboehme1). This documentation draws on Böhme's 2026 master's thesis, _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_, and checks operational details against the current source. See [source notes and limitations](docs/pipeline.md#thesis-and-source-notes) and the [references below](#references).
+Contributors include Luis, Mahnaz, Carolin Schwitalla, and Lorena Böhme. This documentation draws on Böhme's 2026 master's thesis, _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_, and checks operational details against the current source. See [source notes and limitations](docs/pipeline.md#thesis-and-source-notes) and the [references below](#references).
 
-For bugs or questions, [open an issue](https://github.com/qbic-pipelines/neuromriprep/issues). See the [contribution guidelines](docs/CONTRIBUTING.md) and [MIT license](LICENSE).
+For bugs or questions, [open an issue](https://github.com/luiskuhn/neuromriprep/issues). See the [contribution guidelines](docs/CONTRIBUTING.md) and [MIT license](LICENSE).
 
 ## References
 
@@ -295,8 +354,7 @@ These references appear in the inherited citation file or methods template. Thei
 
 ### Thesis and related resources without a verified DOI
 
-- **Thesis and figures:** Böhme, L. (2026). _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_. Master's thesis in Bioinformatics, University of Tübingen, 23 July 2026. [Full thesis (PDF)](assets/Master_Thesis_neuromriprep_LorenaBoehme.pdf); see [figure attribution](docs/images/README.md) and [source notes](docs/pipeline.md#thesis-and-source-notes). No verified DOI is available.
-- **Precursor implementation:** [IRTG_MRI_ImagePreprocessing documentation](https://github.com/luiskuhn/IRTG_MRI_ImagePreprocessing/blob/7cb194818a6905494a9b28b57cb0f9a02817f4f2/docs/usage.md), pinned to commit `7cb1948`; see [verified lessons](docs/prototype-notes.md).
+- **Thesis and figures:** Böhme, L. (2026). _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_. Master's thesis in Bioinformatics, University of Tübingen, 23 July 2026. Supplied PDF; see [figure attribution](docs/images/README.md) and [source notes](docs/pipeline.md#thesis-and-source-notes). No public URL or DOI is asserted.
 - **NFDI context:** [NFDI4BIOIMAGE consortium description](https://www.nfdi.de/consortia-nfdi4bioimage/?lang=en).
 - **FastQC (template resource):** Andrews, S. (2010). _FastQC: A Quality Control Tool for High Throughput Sequence Data_. [Project website](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).
 - **Anaconda (template resource):** _Anaconda Software Distribution_ (2016), version 2-2.4.0, as cited in the inherited citation file. [Project website](https://www.anaconda.com/).

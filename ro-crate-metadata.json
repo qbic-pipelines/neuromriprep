@@ -1,311 +1,311 @@
 {
-    "@context": [
-        "https://w3id.org/ro/crate/1.1/context",
+  "@context": [
+    "https://w3id.org/ro/crate/1.1/context",
+    {
+      "GithubService": "https://w3id.org/ro/terms/test#GithubService",
+      "JenkinsService": "https://w3id.org/ro/terms/test#JenkinsService",
+      "PlanemoEngine": "https://w3id.org/ro/terms/test#PlanemoEngine",
+      "TestDefinition": "https://w3id.org/ro/terms/test#TestDefinition",
+      "TestInstance": "https://w3id.org/ro/terms/test#TestInstance",
+      "TestService": "https://w3id.org/ro/terms/test#TestService",
+      "TestSuite": "https://w3id.org/ro/terms/test#TestSuite",
+      "TravisService": "https://w3id.org/ro/terms/test#TravisService",
+      "definition": "https://w3id.org/ro/terms/test#definition",
+      "engineVersion": "https://w3id.org/ro/terms/test#engineVersion",
+      "instance": "https://w3id.org/ro/terms/test#instance",
+      "resource": "https://w3id.org/ro/terms/test#resource",
+      "runsOn": "https://w3id.org/ro/terms/test#runsOn"
+    }
+  ],
+  "@graph": [
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "creativeWorkStatus": "InProgress",
+      "datePublished": "2025-10-20T11:25:40+00:00",
+      "description": "<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/images/nf-core-neuromriprep_logo_dark.png\">\n    <img alt=\"neuromriprep\" src=\"docs/images/nf-core-neuromriprep_logo_light.png\">\n  </picture>\n</h1>\n\n**neuromriprep** is a modular **Nextflow DSL2 workflow for converting, validating, quality-assessing, preprocessing, and defacing human structural and functional MRI data**. Developed for the IRTG 2804 research setting, it integrates established neuroimaging applications with study-specific acquisition mappings, metadata transformations, and quality-control policies. Its scientific contribution is a reproducible processing framework that connects scanner-derived DICOM data to organized BIDS datasets, image-quality reports, preprocessing derivatives, and separately published defaced anatomical images. A complementary benchmark workflow evaluates alternative defacing methods on matched inputs. The implementation and its initial evaluation are described in [Böhme's thesis](docs/pipeline.md#thesis-and-source-notes).\n\nThe production workflow begins with a samplesheet of DICOM participant/session directories and a study-specific **dcm2bids** configuration. Subject, session, and project metadata accompany the processing channels. Conversion maps scanner series to [BIDS](https://doi.org/10.1038/sdata.2016.44) datatypes, suffixes, and acquisition entities; per-input configuration generation adjusts supported field-map identifiers for session context. Defined post-processing rules then prepare the converted outputs for assembly into a common dataset. These rules encode institutional acquisition conventions and must be reviewed when adapting the workflow to another study. The current entry point accepts DICOM directories, and all samplesheet rows are merged into one dataset.\n\nDataset-level **BIDS validation** checks the assembled structure and metadata after configured ignore rules are applied. A custom production quality-control gate parses the validator log and evaluates recognized errors and warnings against a study-specific warning allowlist. With enforcement enabled, errors or non-allowlisted warnings prevent the dataset from entering downstream processing. This establishes an explicit, reviewable policy for accepted structural deviations; it does not assess whether an image is scientifically suitable for analysis. Because gate rejection filters the downstream data channel, users must inspect the gate report and expected outputs rather than infer completion from the Nextflow exit status alone.\n\nThree independently controlled processing branches consume the same post-gate BIDS dataset:\n\n- **Image-quality assessment:** [MRIQC](https://doi.org/10.1371/journal.pone.0184661) generates anatomical and functional image-quality metrics and visual reports. The wrapper performs one participant-level invocation over the merged dataset, optionally restricted to selected subjects, followed by group aggregation. Metrics and reports support human review; the pipeline does not automatically exclude scans based on MRIQC scores.\n- **Anatomical and functional preprocessing:** [fMRIPrep](https://doi.org/10.1038/s41592-018-0235-4) performs its input-dependent preprocessing workflows and produces derivatives, confound estimates, and visual reports. The wrapper supplies participant selection, a BIDS filter, FreeSurfer licensing, and TemplateFlow resources; its default requested standard spaces are `MNI152NLin2009cAsym` and `MNI152NLin6Asym`. Statistical modeling and interpretation of fMRI effects remain downstream analysis tasks.\n- **Anatomical defacing:** one selected method—**PyDeface, AFNI Refacer, MRI Deface, or FSL Deface**—processes anatomical images and publishes modified volumes separately. MRIQC and fMRIPrep use the original BIDS inputs, not the outputs of this defacing branch. Defacing therefore supports preparation for sharing but does not itself remove every identifying metadata field, replace source images, or certify protection against re-identification.\n\nThe separate **defacing benchmark** applies all four methods to the same original T1-weighted images and pairs each output with its source image. Standardized renderings, voxel/intensity-change metrics, and automated detector scores provide complementary evidence for assessing facial removal and unintended image modification. Per-image results and method-level summaries support study-specific selection and review; detector classifications are not a substitute for visual assessment. The benchmark has its own conversion and validation path and does not invoke the production gate. See the [benchmark walkthrough](#defacing-benchmark).\n\n[Nextflow](https://doi.org/10.1038/nbt.3820) coordinates dependencies, concurrent tasks, resource requests, caching, and resumable execution, while containerized applications and explicit study configurations support repeatable processing. Stop/skip controls allow staged runs with human review between invocations; enabling all branches permits concurrent execution rather than enforcing a sequential MRIQC → fMRIPrep → defacing chain. Reproduction requires preservation of the workflow revision, inputs, configurations, container identities, reference resources, and execution records. This nf-core-derived development pipeline is not an official nf-core release: institutional paths, storage requirements, and [current implementation limitations](docs/pipeline.md#current-development-limitations) still require site-specific preparation. Its architecture supports adaptation and parallel execution, but cross-site portability and scaling are not established by the initial evaluation alone.\n\n## FAIR research data management context\n\n[Sezer et al. (2026)](https://doi.org/10.5281/zenodo.22099332) describe the IRTG 2804 infrastructure built by QBiC and collaborators on the **de.NBI Cloud**, and identify neuromriprep as an MRI workflow use case. The architecture combines controlled-access computation, OMERO image management, linked study metadata, and containerized Nextflow workflows. Here, neuromriprep provides MRI conversion, validation, preprocessing, and defacing; storage, access control, and metadata services belong to the surrounding infrastructure.\n\nThis approach aligns with **NFDI4BIOIMAGE** goals for interoperable formats, metadata, and reproducible image analysis. That is a conceptual alignment: the paper describes a de.NBI/QBiC deployment, not an NFDI-operated service. See [NFDI’s consortium overview](https://www.nfdi.de/consortia-nfdi4bioimage/?lang=en), [workflow/infrastructure boundaries](docs/pipeline.md#fair-oriented-infrastructure-and-nfdi-context), and the [full citation](CITATIONS.md#fair-oriented-research-data-management).\n\n## Pipeline production workflow\n\n![Metro diagram of DICOM conversion, BIDS validation and QC, MRIQC, fMRIPrep, and anatomical defacing, with automated stages and human review points.](docs/images/thesis-production-metro.png)\n\n_Production workflow from Böhme (2026), Figure 3.1, printed p. 40. The thesis diagram shows PyDeface; the current production workflow allows four defacer choices. [Figure source details](docs/images/README.md)._\n\nMRIQC, fMRIPrep, and defacing branch from the merged BIDS dataset and can run concurrently. Default stop flags enable conversion and validation only; the staged commands below provide review checkpoints.\n\n## Container profiles\n\nContainer selection is centralized in `conf/modules.config`; each process receives its image from a named `*_container` pipeline parameter. The existing institutional SIF image locations remain the defaults; DeepDefacer retains its legacy site-specific path. Use `-profile irtg` for the restricted clinical Apptainer deployment (`-profile apptainer` remains a compatible generic alias). `-profile docker` supplies Docker images for MRIQC and fMRIPrep; for other modules, provide compatible Docker image references for the process parameters used by the selected workflow. See the [container setup guide](docs/usage.md#5-configure-images-resources-and-reference-data) for the complete mapping and examples.\n\n## Defacing benchmark\n\nThe `benchmark_defacing` mode applies PyDeface, AFNI Refacer, MRI Deface, and FSL Deface to the same converted anatomical T1w images. It compares outputs using visual renderings, voxel and intensity-change metrics, and an automated detector. Detector results support review but are not a substitute for visual assessment or a standalone privacy measure. Benchmark mode has its own conversion and validation path, does not invoke the production QC gate, and does not run MRIQC or fMRIPrep.\n\n![Thesis metro diagram comparing PyDeface, AFNI Refacer, MRI Deface, and FSL Deface, with rendering, metrics, and automated detection.](docs/images/thesis-benchmark-metro.png)\n\n_Benchmark workflow from Böhme (2026), Figure 3.3, printed p. 49. The BIDS QC gate shown in this thesis diagram is not executed by the current benchmark code; validation runs without production-gate enforcement. [Figure source details](docs/images/README.md)._\n\n### 1. Prepare benchmark inputs\n\nFollow the common [environment setup](#1-check-prerequisites-and-clone-the-pipeline), [DICOM naming](#2-organize-the-input-dicom-data), [conversion configuration](#3-create-the-samplesheet-and-study-configuration), and [local policy-file setup](#4-create-the-local-validation-policies). Use a small representative subset from one study and save `/data/study/benchmark_samplesheet.csv`:\n\n```csv\nproject,dicom_dir\nSTUDY,/data/study/dicom/STUDY_001_S01\nSTUDY,/data/study/dicom/STUDY_002_S01\n```\n\nEach selected subject/session must produce an original `anat/*_T1w.nii.gz` image after conversion. Missing anatomical directories or nonmatching files yield no benchmark inputs for that row. Avoid duplicate rows. This mode starts from DICOM, not pre-existing NIfTI/BIDS directories; the samplesheet selects the cohort. Production participant lists, stop/skip flags, and `deface_tool` do not limit the four-method comparison.\n\n### 2. Configure the benchmark environment\n\nSave `benchmark_params.yaml`, replacing the paths with compatible images available on every execution node:\n\n```yaml\nmode: benchmark_defacing\ninput: /data/study/benchmark_samplesheet.csv\noutdir: /data/study/benchmark-results\ndcm2bids_config: /data/study/dcm2bids_config.json\ndcm2bids_config_container: /srv/containers/docker-curl-jq.sif\ndcm2bids_container: /srv/containers/dcm2bids_3.2.0.sif\ndcm2bids_output_patch_container: /srv/containers/dcm2bids_3.2.0.sif\ndcm2bids_postproc_container: /srv/containers/docker-curl-jq.sif\nmerge_bids_dataset_container: /srv/containers/docker-curl-jq.sif\nbidsignore_container: /srv/containers/docker-curl-jq.sif\nbidsvalidator_container: /srv/containers/bidsvalidator_bash.sif\npydeface_container: /srv/containers/pydeface_3.0.sif\nmri_deface_container: /srv/containers/mri_deface.sif\nfsl_deface_container: /srv/containers/fsl_deface.sif\nafni_refacer_container: /srv/containers/afni_refacer_pennlinc.sif\ndeface_qc_render_container: /srv/containers/deface_benchmark.sif\ndeface_metrics_container: /srv/containers/deface_benchmark.sif\ndeface_detector_container: /srv/containers/deface_detector.sif\nmerge_benchmark_container: /srv/containers/deface_benchmark.sif\n```\n\nSave `benchmark.config` for resource settings:\n\n```groovy\nprocess {\n    withName: 'PYDEFACE|MRI_DEFACE|FSL_DEFACE|AFNI_REFACER' {\n        maxForks = 1\n    }\n}\n```\n\nThese are example filenames, not bundled images or verified version identifiers. The helper image needs Bash, jq, and GNU coreutils. MRI Deface needs its brain/face templates; defaults are `/opt/mri_deface/talairach_mixed_with_skull.gca` and `/opt/mri_deface/face.gca` inside its image. Override `mri_deface_brain_template` and `mri_deface_face_template` in the parameter file if necessary, using paths visible inside the container.\n\nThe rendering/metrics and detector images must provide the dependencies described in the [benchmark setup guide](docs/benchmark.md#setup-and-execution). The `MERGE_BENCHMARK` image must include Python 3 and pandas. Add your site's executor and storage settings for HPC. The example allows one task **per defacer** concurrently, not one task for the entire workflow.\n\n### 3. Execute and resume\n\nRun from the repository root, using a separate work directory with enough capacity for staged and merged BIDS copies. Dataset assembly uses reflinks when supported and falls back to ordinary copies:\n\n```bash\nnextflow run . -profile apptainer -c benchmark.config \\\n  -params-file benchmark_params.yaml \\\n  -work-dir /scratch/neuromriprep-benchmark-work\n```\n\nTo resume after correcting a failure, rerun the same command with `-resume`. Retain `.nextflow/` and the work directory. The production warning allowlist and optional output-patch subworkflow are not used in this mode; inspect the validator log in its task directory.\n\n### 4. Review the comparison\n\nUnder `/data/study/benchmark-results`, inspect:\n\n- `benchmark_defacing/qc/*.png`: compare original and defaced images for residual facial structure and unwanted tissue removal.\n- `benchmark_defacing/metrics/benchmark_per_subject_method.csv`: check completeness and individual results before interpreting `benchmark_defacing/summary/benchmark_summary_by_method.csv`.\n- `benchmark_defacedet/defacedet/<method>/*.deface_qc.json` and `*.deface_qc_pass.txt`: detector scores and decisions at the wrapper's threshold of **0.5**. The thesis's subsequent analysis used **0.85**, which is not the runtime default.\n\nRequire a result for every intended image and all four methods. Verify where the defaced images were published: the current publisher has a [method-specific layout limitation](docs/output.md#benchmark-outputs), while individual task directories retain their outputs. High detector scores and small image differences do not establish successful anonymization; combine them with visual review before selecting a production defacer. See the [full benchmark guide](docs/benchmark.md) for interpretation and limitations.\n\n## Example output\n\n![Example PyDeface output showing sagittal, coronal, and axial slices of a defaced anatomical MRI.](docs/images/thesis-pydeface-example.png)\n\n_PyDeface example from Böhme (2026), Figure 3.2, printed p. 48: sagittal, coronal, and axial slices. [Figure source details](docs/images/README.md)._\n\n## Step-by-step technical guide\n\nReplace `/data`, `/srv`, and `/scratch` with paths accessible on your execution host and compute nodes. Run commands from the cloned repository root.\n\n### 1. Check prerequisites and clone the pipeline\n\nUse Linux, Nextflow >=25.04.0, compatible Java, and the selected container runtime. The IRTG clinical profile uses Apptainer with approved local SIF images: `-profile irtg`. Docker is available as an alternative profile; consult the [container setup guide](docs/usage.md#5-configure-images-resources-and-reference-data) for image requirements and process overrides.\n\n```bash\njava -version\nnextflow -version\napptainer --version\ngit clone --branch dev https://github.com/luiskuhn/neuromriprep.git\ncd neuromriprep\ngit rev-parse HEAD\n```\n\nRecord the commit. The bundled `test`/`test_full` profiles are template configurations, not MRI smoke tests.\n\nDefaults request 16 CPUs/30 GB for MRIQC participant processing and 16 CPUs/60 GB per fMRIPrep task. Allow for concurrent branches. Dataset assembly uses GNU `cp --reflink=auto`: it uses copy-on-write where supported and falls back to ordinary copies. Ensure scratch has enough free space for that fallback:\n\n```bash\nmkdir -p /scratch/neuromriprep-work\nprintf 'reflink check\\n' > /scratch/neuromriprep-work/reflink-source.txt\ncp --reflink=auto /scratch/neuromriprep-work/reflink-source.txt /scratch/neuromriprep-work/reflink-copy.txt\n```\n\n### 2. Organize the input DICOM data\n\nUse one DICOM directory per participant/session. Series subdirectories are illustrative and scanner-specific:\n\n```text\n/data/study/\n├── dicom/\n│   ├── STUDY_001_S01/\n│   │   ├── T1w_series/\n│   │   │   ├── image0001.dcm\n│   │   │   └── ...\n│   │   ├── BOLD_series/\n│   │   │   └── ...\n│   │   └── fieldmap_series/\n│   │       └── ...\n│   └── STUDY_002_S01/\n│       └── ...\n├── samplesheet.csv\n├── dcm2bids_config.json\n├── bids_filter.json\n└── license.txt\n```\n\nThe entry workflow accepts DICOM, not existing BIDS/NIfTI datasets. Series-to-BIDS mapping comes from the conversion configuration, not the series folder names.\n\nNames must follow `STUDY_001_S01` → `sub-001/ses-01`: the second underscore-separated component is the subject, and the third contains `S` plus session digits. Avoid underscores in the study prefix, `sub-` in the subject component, and whitespace in paths. Malformed names can silently become subject `unknown` or session `01`.\n\n### 3. Create the samplesheet and study configuration\n\nSave this CSV as `/data/study/samplesheet.csv`, using real absolute paths:\n\n```csv\nproject,dicom_dir\nSTUDY,/data/study/dicom/STUDY_001_S01\nSTUDY,/data/study/dicom/STUDY_002_S01\n```\n\nAll rows form one study dataset. Start small, avoid duplicate participant/session rows, and resolve the [fMRIPrep duplicate-task limitation](docs/pipeline.md#current-development-limitations) before processing multiple sessions per subject.\n\nObtain a reviewed `dcm2bids_config.json` for your scanner protocol. Its `descriptions` array defines series matching, BIDS entities, and field-map associations. Check the pipeline’s [session-specific field-map edits and postprocessing](docs/pipeline.md#production-stages) against your acquisitions.\n\nFor fMRIPrep, provide a valid FreeSurfer `license.txt`. The default BIDS filter is the included empty JSON (`{}`), which allows unrestricted BIDS queries; set `fmriprep_bids_filter` to a study-reviewed JSON file to select a subset of acquisitions. The `ses01`/`ses02` aliases resolve to institutional paths.\n\n### 4. Create the local validation policies\n\nCreate the required files without overwriting existing policies (this directory is Git-ignored):\n\n```bash\nmkdir -p assets/input_pipeline\ntouch assets/input_pipeline/bidsignore_list.txt\ntouch assets/input_pipeline/bidsignore_remove.txt\ntouch assets/input_pipeline/bidsval_allowlist.txt\n```\n\nUse one entry per line: `bidsignore_list.txt` adds validation exclusions; `bidsignore_remove.txt` removes exact entries; `bidsval_allowlist.txt` accepts reviewed warning codes. Empty files mean no exceptions. Errors cannot be allowlisted.\n\n### 5. Configure containers and resources\n\nFor the default IRTG deployment, use the approved SIF paths configured in the pipeline. If your site stores the SIF files elsewhere, add the relevant `*_container` overrides to `params.yaml`. The helper image needs Bash, jq, and GNU coreutils; the validator needs Bash and `bids-validator`.\n\nThe container parameters in `params.yaml` can override the centralized IRTG defaults. With `-profile docker`, the pipeline has upstream `nipreps/mriqc` and `nipreps/fmriprep` image defaults. Nextflow passes these image references to Docker; when an image is not already present locally, Docker pulls it from its registry (Docker Hub for the `nipreps/...` names). The host therefore needs access to the registry unless the images have been staged locally.\n\nThe other modules do not automatically use `nipreps` images. Their defaults remain the configured IRTG `.sif` paths, so a Docker run must override the image parameter for every other enabled process with a compatible Docker image. Three Dockerfiles in [`assets/examples/docker-solidfox/`](assets/examples/docker-solidfox/README.md) were used to build the local test images for the conversion/helper tasks, BIDS validator, and PyDeface. A Dockerfile is a build recipe; it is not referenced directly by Nextflow. The build creates a tagged image, and [`container-params.yaml`](assets/examples/docker-solidfox/container-params.yaml) maps those image tags to the pipeline's per-process container parameters. See the linked inventory for the exact module-to-image mapping, versions, build commands, and test status. The `hauser/*` tags are local examples, not public registry references; build them first or replace them with images available to your Docker engine.\n\nPut `ext.templateflow_host` and resource overrides in `site.config`, separately from the container parameters:\n\n```groovy\nprocess {\n    withName: 'FMRIPREP' {\n        ext.templateflow_host = '/srv/templateflow'\n        cpus = 16\n        memory = '60 GB'\n        maxForks = 1\n    }\n    withName: 'PYDEFACE' { maxForks = 1 }\n}\n```\n\nFor HPC, add the scheduler executor, queue/account, and storage bindings; otherwise execution is local. This example limits fMRIPrep to one concurrent task.\n\n### 6. Save the run parameters\n\nSave this as `params.yaml` in the repository root, replacing the example paths:\n\n```yaml\nmode: production\ninput: /data/study/samplesheet.csv\noutdir: /data/study/results\ndcm2bids_config: /data/study/dcm2bids_config.json\nbids_qc_allowlist: assets/input_pipeline/bidsval_allowlist.txt\nenforce_bidsqc_gate: true\nstop_bidsval: true\nstop_mriqc: true\nstop_fmriprep: true\nskip_mriqc: false\nskip_fmriprep: false\nmriqc_vpn_file: null\nfmriprep_vpn_file: null\npydeface_vpn_file: null\nfmriprep_fs_license: /data/study/license.txt\nfmriprep_bids_filter: /data/study/bids_filter.json\nignore_fmriprep_fail: false\ndeface_tool: pydeface\n```\n\nNull lists select all participants and override missing institutional files. `ignore_fmriprep_fail: false` makes failures terminate the run. Alternative defacers (`mri_deface`, `fsl_deface`, `afni_refacer`) require corresponding images/references; see the [parameter reference](docs/usage.md#operational-parameter-reference).\n\nResolve and inspect the configuration before running:\n\n```bash\nnextflow -c site.config config . -profile irtg -flat > resolved.config.txt\n```\n\nThis checks configuration resolution, not data or image availability.\n\n### 7. Convert DICOM to BIDS and review validation\n\n```bash\nnextflow run . -profile apptainer -c site.config -params-file params.yaml \\\n  -work-dir /scratch/neuromriprep-work \\\n  --stop_bidsval true --stop_mriqc true --stop_fmriprep true\n```\n\nIn `/data/study/results`, check `sub-*/ses-*/`, field-map associations, `dataset_validation_log.txt`, and `bids_qc_summary.txt`. Require `check_passed: True`: gate rejection can still yield a successful Nextflow exit. Correct source inputs/configuration, not published copies, then rerun with `-resume`.\n\n### 8. Run MRIQC and inspect image quality\n\n```bash\nnextflow run . -profile apptainer -c site.config -params-file params.yaml \\\n  -work-dir /scratch/neuromriprep-work -resume \\\n  --stop_bidsval false --stop_mriqc true --stop_fmriprep true\n```\n\nReview reports and metrics in `derivatives/mriqc/` for artifacts, motion, coverage, and outliers; scans are not automatically excluded. Keep both skip flags false and `stop_fmriprep` true: `stop_mriqc` alone does not block defacing.\n\n### 9. Run fMRIPrep and inspect preprocessing\n\n```bash\nnextflow run . -profile apptainer -c site.config -params-file params.yaml \\\n  -work-dir /scratch/neuromriprep-work -resume \\\n  --stop_bidsval false --stop_mriqc false --stop_fmriprep true\n```\n\nReview `derivatives/fmriprep/` reports for registration, normalization, segmentation, and confounds. Confirm completion for every requested participant.\n\n### 10. Deface anatomical images and review the results\n\n```bash\nnextflow run . -profile apptainer -c site.config -params-file params.yaml \\\n  -work-dir /scratch/neuromriprep-work -resume \\\n  --stop_bidsval false --stop_mriqc false --stop_fmriprep false \\\n  --deface_tool pydeface\n```\n\nInspect `derivatives/defaces/sub-*/ses-*/anat/` for residual facial features and lost brain tissue. Original BIDS images remain; review the specific files intended for sharing. Production does not run the benchmark renderer/detector.\n\nFor `-resume`, retain the launch directory, `.nextflow/` cache, and work directory. Enabling all stages on a fresh run permits concurrent processing without review pauses.\n\nArchive the commit, parameters/configuration, image identities, and reports. Consult [output diagnostics](docs/output.md), [stop/skip combinations](docs/production_workflow_guide.md#other-execution-patterns), and [troubleshooting](docs/usage.md#troubleshooting-and-reproducibility).\n\n## Documentation\n\n- [Documentation index](docs/README.md)\n- [Technical setup, inputs, configuration, and troubleshooting](docs/usage.md)\n- [Step-by-step production runs and review checkpoints](docs/production_workflow_guide.md)\n- [Pipeline architecture and thesis context](docs/pipeline.md)\n- [Outputs and quality-control review](docs/output.md)\n- [Defacing benchmark](docs/benchmark.md)\n\n## Credits and support\n\nContributors include Luis, Mahnaz, Carolin Schwitalla, and Lorena Böhme. This documentation draws on Böhme's 2026 master's thesis, _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_, and checks operational details against the current source. See [source notes and limitations](docs/pipeline.md#thesis-and-source-notes) and the [references below](#references).\n\nFor bugs or questions, [open an issue](https://github.com/luiskuhn/neuromriprep/issues). See the [contribution guidelines](docs/CONTRIBUTING.md) and [MIT license](LICENSE).\n\n## References\n\nThis list consolidates the scientific references in the repository's guides, [citation file](CITATIONS.md), [module metadata](modules/local/bidsvalidator/meta.yml), and [methods template](assets/methods_description_template.yml), with MRIQC and fMRIPrep papers added for the documented MRI workflow. Cite the tools actually used, their versions, and the pipeline commit; this development repository does not declare a pipeline DOI. Placeholder DOIs and test-fixture identifiers are not pipeline citations.\n\n### Workflow, MRI standards, and research infrastructure\n\n- **Research infrastructure:** Sezer, Z. H., et al. (2026). _de.NBI Cloud Enables FAIR-oriented Management and Reproducible Workflows for Sensitive Bioimage Data in Mental Health Studies_. IWSG2026. DOI: [10.5281/zenodo.22099332](https://doi.org/10.5281/zenodo.22099332). This identifies the infrastructure paper, not a neuromriprep release.\n- **BIDS:** Gorgolewski, K. J., et al. (2016). _The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments_. Scientific Data, 3, 160044. DOI: [10.1038/sdata.2016.44](https://doi.org/10.1038/sdata.2016.44).\n- **MRIQC:** Esteban, O., et al. (2017). _MRIQC: Advancing the automatic prediction of image quality in MRI from unseen sites_. PLOS ONE, 12(9), e0184661. DOI: [10.1371/journal.pone.0184661](https://doi.org/10.1371/journal.pone.0184661).\n- **fMRIPrep:** Esteban, O., et al. (2019). _fMRIPrep: a robust preprocessing pipeline for functional MRI_. Nature Methods, 16, 111–116. DOI: [10.1038/s41592-018-0235-4](https://doi.org/10.1038/s41592-018-0235-4).\n- **Nextflow:** Di Tommaso, P., et al. (2017). _Nextflow enables reproducible computational workflows_. Nature Biotechnology, 35, 316–319. DOI: [10.1038/nbt.3820](https://doi.org/10.1038/nbt.3820).\n- **nf-core:** Ewels, P. A., et al. (2020). _The nf-core framework for community-curated bioinformatics pipelines_. Nature Biotechnology, 38, 276–278. DOI: [10.1038/s41587-020-0439-x](https://doi.org/10.1038/s41587-020-0439-x). Cited for the framework/template; neuromriprep is not currently an official nf-core pipeline.\n- **Singularity:** Kurtzer, G. M., Sochat, V., & Bauer, M. W. (2017). _Singularity: Scientific containers for mobility of compute_. PLOS ONE, 12(5), e0177459. DOI: [10.1371/journal.pone.0177459](https://doi.org/10.1371/journal.pone.0177459). Background for the container ecosystem; the run guide uses Apptainer.\n\n### Additional references retained from the repository template\n\nThese references appear in the inherited citation file or methods template. Their inclusion does not establish use in an MRI run; FastQC and MultiQC are not stages of the current MRI workflow.\n\n- **MultiQC:** Ewels, P., et al. (2016). _MultiQC: summarize analysis results for multiple tools and samples in a single report_. Bioinformatics, 32(19), 3047–3048. DOI: [10.1093/bioinformatics/btw354](https://doi.org/10.1093/bioinformatics/btw354).\n- **Bioconda:** Grüning, B., et al. (2018). _Bioconda: sustainable and comprehensive software distribution for the life sciences_. Nature Methods, 15, 475–476. DOI: [10.1038/s41592-018-0046-7](https://doi.org/10.1038/s41592-018-0046-7).\n- **BioContainers:** da Veiga Leprevost, F., et al. (2017). _BioContainers: an open-source and community-driven framework for software standardization_. Bioinformatics, 33(16), 2580–2582. DOI: [10.1093/bioinformatics/btx192](https://doi.org/10.1093/bioinformatics/btx192).\n- **Docker:** Merkel, D. (2014). _Docker: lightweight Linux containers for consistent development and deployment_. Linux Journal, 2014(239), article 2. ACM bibliographic identifier: [10.5555/2600239.2600241](https://dl.acm.org/doi/10.5555/2600239.2600241).\n\n### Thesis and related resources without a verified DOI\n\n- **Thesis and figures:** Böhme, L. (2026). _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_. Master's thesis in Bioinformatics, University of Tübingen, 23 July 2026. Supplied PDF; see [figure attribution](docs/images/README.md) and [source notes](docs/pipeline.md#thesis-and-source-notes). No public URL or DOI is asserted.\n- **NFDI context:** [NFDI4BIOIMAGE consortium description](https://www.nfdi.de/consortia-nfdi4bioimage/?lang=en).\n- **FastQC (template resource):** Andrews, S. (2010). _FastQC: A Quality Control Tool for High Throughput Sequence Data_. [Project website](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).\n- **Anaconda (template resource):** _Anaconda Software Distribution_ (2016), version 2-2.4.0, as cited in the inherited citation file. [Project website](https://www.anaconda.com/).\n",
+      "hasPart": [
         {
-            "GithubService": "https://w3id.org/ro/terms/test#GithubService",
-            "JenkinsService": "https://w3id.org/ro/terms/test#JenkinsService",
-            "PlanemoEngine": "https://w3id.org/ro/terms/test#PlanemoEngine",
-            "TestDefinition": "https://w3id.org/ro/terms/test#TestDefinition",
-            "TestInstance": "https://w3id.org/ro/terms/test#TestInstance",
-            "TestService": "https://w3id.org/ro/terms/test#TestService",
-            "TestSuite": "https://w3id.org/ro/terms/test#TestSuite",
-            "TravisService": "https://w3id.org/ro/terms/test#TravisService",
-            "definition": "https://w3id.org/ro/terms/test#definition",
-            "engineVersion": "https://w3id.org/ro/terms/test#engineVersion",
-            "instance": "https://w3id.org/ro/terms/test#instance",
-            "resource": "https://w3id.org/ro/terms/test#resource",
-            "runsOn": "https://w3id.org/ro/terms/test#runsOn"
+          "@id": "main.nf"
+        },
+        {
+          "@id": "assets/"
+        },
+        {
+          "@id": "conf/"
+        },
+        {
+          "@id": "docs/"
+        },
+        {
+          "@id": "docs/images/"
+        },
+        {
+          "@id": "modules/"
+        },
+        {
+          "@id": "modules/nf-core/"
+        },
+        {
+          "@id": "workflows/"
+        },
+        {
+          "@id": "subworkflows/"
+        },
+        {
+          "@id": "nextflow.config"
+        },
+        {
+          "@id": "README.md"
+        },
+        {
+          "@id": "nextflow_schema.json"
+        },
+        {
+          "@id": "CHANGELOG.md"
+        },
+        {
+          "@id": "LICENSE"
+        },
+        {
+          "@id": "CODE_OF_CONDUCT.md"
+        },
+        {
+          "@id": "CITATIONS.md"
+        },
+        {
+          "@id": "modules.json"
+        },
+        {
+          "@id": "docs/usage.md"
+        },
+        {
+          "@id": "docs/output.md"
+        },
+        {
+          "@id": ".nf-core.yml"
+        },
+        {
+          "@id": ".pre-commit-config.yaml"
+        },
+        {
+          "@id": ".prettierignore"
         }
-    ],
-    "@graph": [
+      ],
+      "isBasedOn": "https://github.com/nf-core/neuromriprep",
+      "license": "MIT",
+      "mainEntity": {
+        "@id": "main.nf"
+      },
+      "mentions": [
         {
-            "@id": "./",
-            "@type": "Dataset",
-            "creativeWorkStatus": "InProgress",
-            "datePublished": "2025-10-20T11:25:40+00:00",
-            "description": "<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/images/nf-core-neuromriprep_logo_dark.png\">\n    <img alt=\"nf-core/neuromriprep\" src=\"docs/images/nf-core-neuromriprep_logo_light.png\">\n  </picture>\n</h1>\n\n[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new/nf-core/neuromriprep)\n[![GitHub Actions CI Status](https://github.com/nf-core/neuromriprep/actions/workflows/nf-test.yml/badge.svg)](https://github.com/nf-core/neuromriprep/actions/workflows/nf-test.yml)\n[![GitHub Actions Linting Status](https://github.com/nf-core/neuromriprep/actions/workflows/linting.yml/badge.svg)](https://github.com/nf-core/neuromriprep/actions/workflows/linting.yml)[![AWS CI](https://img.shields.io/badge/CI%20tests-full%20size-FF9900?labelColor=000000&logo=Amazon%20AWS)](https://nf-co.re/neuromriprep/results)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)\n[![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)\n\n[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)\n[![nf-core template version](https://img.shields.io/badge/nf--core_template-3.4.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/3.4.1)\n[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)\n[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)\n[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)\n[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/nf-core/neuromriprep)\n\n[![Get help on Slack](http://img.shields.io/badge/slack-nf--core%20%23neuromriprep-4A154B?labelColor=000000&logo=slack)](https://nfcore.slack.com/channels/neuromriprep)[![Follow on Bluesky](https://img.shields.io/badge/bluesky-%40nf__core-1185fe?labelColor=000000&logo=bluesky)](https://bsky.app/profile/nf-co.re)[![Follow on Mastodon](https://img.shields.io/badge/mastodon-nf__core-6364ff?labelColor=FFFFFF&logo=mastodon)](https://mstdn.science/@nf_core)[![Watch on YouTube](http://img.shields.io/badge/youtube-nf--core-FF0000?labelColor=000000&logo=youtube)](https://www.youtube.com/c/nf-core)\n\n## Introduction\n\n**nf-core/neuromriprep** is a bioinformatics pipeline that ...\n\n<!-- TODO nf-core:\n   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the\n   major pipeline sections and the types of output it produces. You're giving an overview to someone new\n   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction\n-->\n\n<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core\n     workflows use the \"tube map\" design for that. See https://nf-co.re/docs/guidelines/graphic_design/workflow_diagrams#examples for examples.   -->\n<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))\n\n## Usage\n\n> [!NOTE]\n> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/usage/installation) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/usage/introduction#how-to-run-a-pipeline) with `-profile test` before running the workflow on actual data.\n\n<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.\n     Explain what rows and columns represent. For instance (please edit as appropriate):\n\nFirst, prepare a samplesheet with your input data that looks as follows:\n\n`samplesheet.csv`:\n\n```csv\nsample,fastq_1,fastq_2\nCONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz\n```\n\nEach row represents a fastq file (single-end) or a pair of fastq files (paired end).\n\n-->\n\nNow, you can run the pipeline using:\n\n<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->\n\n```bash\nnextflow run nf-core/neuromriprep \\\n   -profile <docker/singularity/.../institute> \\\n   --input samplesheet.csv \\\n   --outdir <OUTDIR>\n```\n\n> [!WARNING]\n> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/usage/getting_started/configuration#custom-configuration-files).\n\nFor more details and further functionality, please refer to the [usage documentation](https://nf-co.re/neuromriprep/usage) and the [parameter documentation](https://nf-co.re/neuromriprep/parameters).\n\n## Pipeline output\n\nTo see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/neuromriprep/results) tab on the nf-core website pipeline page.\nFor more details about the output files and reports, please refer to the\n[output documentation](https://nf-co.re/neuromriprep/output).\n\n## Credits\n\nnf-core/neuromriprep was originally written by luis, mahnaz, caro.\n\nWe thank the following people for their extensive assistance in the development of this pipeline:\n\n<!-- TODO nf-core: If applicable, make list of people who have also contributed -->\n\n## Contributions and Support\n\nIf you would like to contribute to this pipeline, please see the [contributing guidelines](.github/CONTRIBUTING.md).\n\nFor further information or help, don't hesitate to get in touch on the [Slack `#neuromriprep` channel](https://nfcore.slack.com/channels/neuromriprep) (you can join with [this invite](https://nf-co.re/join/slack)).\n\n## Citations\n\n<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->\n<!-- If you use nf-core/neuromriprep for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->\n\n<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->\n\nAn extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.\n\nYou can cite the `nf-core` publication as follows:\n\n> **The nf-core framework for community-curated bioinformatics pipelines.**\n>\n> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).\n",
-            "hasPart": [
-                {
-                    "@id": "main.nf"
-                },
-                {
-                    "@id": "assets/"
-                },
-                {
-                    "@id": "conf/"
-                },
-                {
-                    "@id": "docs/"
-                },
-                {
-                    "@id": "docs/images/"
-                },
-                {
-                    "@id": "modules/"
-                },
-                {
-                    "@id": "modules/nf-core/"
-                },
-                {
-                    "@id": "workflows/"
-                },
-                {
-                    "@id": "subworkflows/"
-                },
-                {
-                    "@id": "nextflow.config"
-                },
-                {
-                    "@id": "README.md"
-                },
-                {
-                    "@id": "nextflow_schema.json"
-                },
-                {
-                    "@id": "CHANGELOG.md"
-                },
-                {
-                    "@id": "LICENSE"
-                },
-                {
-                    "@id": "CODE_OF_CONDUCT.md"
-                },
-                {
-                    "@id": "CITATIONS.md"
-                },
-                {
-                    "@id": "modules.json"
-                },
-                {
-                    "@id": "docs/usage.md"
-                },
-                {
-                    "@id": "docs/output.md"
-                },
-                {
-                    "@id": ".nf-core.yml"
-                },
-                {
-                    "@id": ".pre-commit-config.yaml"
-                },
-                {
-                    "@id": ".prettierignore"
-                }
-            ],
-            "isBasedOn": "https://github.com/nf-core/neuromriprep",
-            "license": "MIT",
-            "mainEntity": {
-                "@id": "main.nf"
-            },
-            "mentions": [
-                {
-                    "@id": "#669ca670-aaa1-4f4b-ab9f-99c0e781237e"
-                }
-            ],
-            "name": "nf-core/neuromriprep"
-        },
-        {
-            "@id": "ro-crate-metadata.json",
-            "@type": "CreativeWork",
-            "about": {
-                "@id": "./"
-            },
-            "conformsTo": [
-                {
-                    "@id": "https://w3id.org/ro/crate/1.1"
-                },
-                {
-                    "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.0"
-                }
-            ]
-        },
-        {
-            "@id": "main.nf",
-            "@type": [
-                "File",
-                "SoftwareSourceCode",
-                "ComputationalWorkflow"
-            ],
-            "dateCreated": "",
-            "dateModified": "2025-10-20T13:25:40Z",
-            "dct:conformsTo": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE/",
-            "keywords": [
-                "nf-core",
-                "nextflow"
-            ],
-            "license": [
-                "MIT"
-            ],
-            "name": [
-                "nf-core/neuromriprep"
-            ],
-            "programmingLanguage": {
-                "@id": "https://w3id.org/workflowhub/workflow-ro-crate#nextflow"
-            },
-            "sdPublisher": {
-                "@id": "https://nf-co.re/"
-            },
-            "url": [
-                "https://github.com/nf-core/neuromriprep",
-                "https://nf-co.re/neuromriprep/dev/"
-            ],
-            "version": [
-                "1.0.0dev"
-            ]
-        },
-        {
-            "@id": "https://w3id.org/workflowhub/workflow-ro-crate#nextflow",
-            "@type": "ComputerLanguage",
-            "identifier": {
-                "@id": "https://www.nextflow.io/"
-            },
-            "name": "Nextflow",
-            "url": {
-                "@id": "https://www.nextflow.io/"
-            },
-            "version": "!>=25.04.0"
-        },
-        {
-            "@id": "#669ca670-aaa1-4f4b-ab9f-99c0e781237e",
-            "@type": "TestSuite",
-            "instance": [
-                {
-                    "@id": "#d88f9fd8-8c0c-4c94-8edb-23fc3e7b826d"
-                }
-            ],
-            "mainEntity": {
-                "@id": "main.nf"
-            },
-            "name": "Test suite for nf-core/neuromriprep"
-        },
-        {
-            "@id": "#d88f9fd8-8c0c-4c94-8edb-23fc3e7b826d",
-            "@type": "TestInstance",
-            "name": "GitHub Actions workflow for testing nf-core/neuromriprep",
-            "resource": "repos/nf-core/neuromriprep/actions/workflows/nf-test.yml",
-            "runsOn": {
-                "@id": "https://w3id.org/ro/terms/test#GithubService"
-            },
-            "url": "https://api.github.com"
-        },
-        {
-            "@id": "https://w3id.org/ro/terms/test#GithubService",
-            "@type": "TestService",
-            "name": "Github Actions",
-            "url": {
-                "@id": "https://github.com"
-            }
-        },
-        {
-            "@id": "assets/",
-            "@type": "Dataset",
-            "description": "Additional files"
-        },
-        {
-            "@id": "conf/",
-            "@type": "Dataset",
-            "description": "Configuration files"
-        },
-        {
-            "@id": "docs/",
-            "@type": "Dataset",
-            "description": "Markdown files for documenting the pipeline"
-        },
-        {
-            "@id": "docs/images/",
-            "@type": "Dataset",
-            "description": "Images for the documentation files"
-        },
-        {
-            "@id": "modules/",
-            "@type": "Dataset",
-            "description": "Modules used by the pipeline"
-        },
-        {
-            "@id": "modules/nf-core/",
-            "@type": "Dataset",
-            "description": "nf-core modules"
-        },
-        {
-            "@id": "workflows/",
-            "@type": "Dataset",
-            "description": "Main pipeline workflows to be executed in main.nf"
-        },
-        {
-            "@id": "subworkflows/",
-            "@type": "Dataset",
-            "description": "Smaller subworkflows"
-        },
-        {
-            "@id": "nextflow.config",
-            "@type": "File",
-            "description": "Main Nextflow configuration file"
-        },
-        {
-            "@id": "README.md",
-            "@type": "File",
-            "description": "Basic pipeline usage information"
-        },
-        {
-            "@id": "nextflow_schema.json",
-            "@type": "File",
-            "description": "JSON schema for pipeline parameter specification"
-        },
-        {
-            "@id": "CHANGELOG.md",
-            "@type": "File",
-            "description": "Information on changes made to the pipeline"
-        },
-        {
-            "@id": "LICENSE",
-            "@type": "File",
-            "description": "The license - should be MIT"
-        },
-        {
-            "@id": "CODE_OF_CONDUCT.md",
-            "@type": "File",
-            "description": "The nf-core code of conduct"
-        },
-        {
-            "@id": "CITATIONS.md",
-            "@type": "File",
-            "description": "Citations needed when using the pipeline"
-        },
-        {
-            "@id": "modules.json",
-            "@type": "File",
-            "description": "Version information for modules from nf-core/modules"
-        },
-        {
-            "@id": "docs/usage.md",
-            "@type": "File",
-            "description": "Usage documentation"
-        },
-        {
-            "@id": "docs/output.md",
-            "@type": "File",
-            "description": "Output documentation"
-        },
-        {
-            "@id": ".nf-core.yml",
-            "@type": "File",
-            "description": "nf-core configuration file, configuring template features and linting rules"
-        },
-        {
-            "@id": ".pre-commit-config.yaml",
-            "@type": "File",
-            "description": "Configuration file for pre-commit hooks"
-        },
-        {
-            "@id": ".prettierignore",
-            "@type": "File",
-            "description": "Ignore file for prettier"
-        },
-        {
-            "@id": "https://nf-co.re/",
-            "@type": "Organization",
-            "name": "nf-core",
-            "url": "https://nf-co.re/"
+          "@id": "#669ca670-aaa1-4f4b-ab9f-99c0e781237e"
         }
-    ]
+      ],
+      "name": "nf-core/neuromriprep"
+    },
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "./"
+      },
+      "conformsTo": [
+        {
+          "@id": "https://w3id.org/ro/crate/1.1"
+        },
+        {
+          "@id": "https://w3id.org/workflowhub/workflow-ro-crate/1.0"
+        }
+      ]
+    },
+    {
+      "@id": "main.nf",
+      "@type": [
+        "File",
+        "SoftwareSourceCode",
+        "ComputationalWorkflow"
+      ],
+      "dateCreated": "",
+      "dateModified": "2025-10-20T13:25:40Z",
+      "dct:conformsTo": "https://bioschemas.org/profiles/ComputationalWorkflow/1.0-RELEASE/",
+      "keywords": [
+        "nf-core",
+        "nextflow"
+      ],
+      "license": [
+        "MIT"
+      ],
+      "name": [
+        "nf-core/neuromriprep"
+      ],
+      "programmingLanguage": {
+        "@id": "https://w3id.org/workflowhub/workflow-ro-crate#nextflow"
+      },
+      "sdPublisher": {
+        "@id": "https://nf-co.re/"
+      },
+      "url": [
+        "https://github.com/nf-core/neuromriprep",
+        "https://nf-co.re/neuromriprep/dev/"
+      ],
+      "version": [
+        "1.0.0dev"
+      ]
+    },
+    {
+      "@id": "https://w3id.org/workflowhub/workflow-ro-crate#nextflow",
+      "@type": "ComputerLanguage",
+      "identifier": {
+        "@id": "https://www.nextflow.io/"
+      },
+      "name": "Nextflow",
+      "url": {
+        "@id": "https://www.nextflow.io/"
+      },
+      "version": "!>=25.04.0"
+    },
+    {
+      "@id": "#669ca670-aaa1-4f4b-ab9f-99c0e781237e",
+      "@type": "TestSuite",
+      "instance": [
+        {
+          "@id": "#d88f9fd8-8c0c-4c94-8edb-23fc3e7b826d"
+        }
+      ],
+      "mainEntity": {
+        "@id": "main.nf"
+      },
+      "name": "Test suite for nf-core/neuromriprep"
+    },
+    {
+      "@id": "#d88f9fd8-8c0c-4c94-8edb-23fc3e7b826d",
+      "@type": "TestInstance",
+      "name": "GitHub Actions workflow for testing nf-core/neuromriprep",
+      "resource": "repos/nf-core/neuromriprep/actions/workflows/nf-test.yml",
+      "runsOn": {
+        "@id": "https://w3id.org/ro/terms/test#GithubService"
+      },
+      "url": "https://api.github.com"
+    },
+    {
+      "@id": "https://w3id.org/ro/terms/test#GithubService",
+      "@type": "TestService",
+      "name": "Github Actions",
+      "url": {
+        "@id": "https://github.com"
+      }
+    },
+    {
+      "@id": "assets/",
+      "@type": "Dataset",
+      "description": "Additional files"
+    },
+    {
+      "@id": "conf/",
+      "@type": "Dataset",
+      "description": "Configuration files"
+    },
+    {
+      "@id": "docs/",
+      "@type": "Dataset",
+      "description": "Markdown files for documenting the pipeline"
+    },
+    {
+      "@id": "docs/images/",
+      "@type": "Dataset",
+      "description": "Images for the documentation files"
+    },
+    {
+      "@id": "modules/",
+      "@type": "Dataset",
+      "description": "Modules used by the pipeline"
+    },
+    {
+      "@id": "modules/nf-core/",
+      "@type": "Dataset",
+      "description": "nf-core modules"
+    },
+    {
+      "@id": "workflows/",
+      "@type": "Dataset",
+      "description": "Main pipeline workflows to be executed in main.nf"
+    },
+    {
+      "@id": "subworkflows/",
+      "@type": "Dataset",
+      "description": "Smaller subworkflows"
+    },
+    {
+      "@id": "nextflow.config",
+      "@type": "File",
+      "description": "Main Nextflow configuration file"
+    },
+    {
+      "@id": "README.md",
+      "@type": "File",
+      "description": "Basic pipeline usage information"
+    },
+    {
+      "@id": "nextflow_schema.json",
+      "@type": "File",
+      "description": "JSON schema for pipeline parameter specification"
+    },
+    {
+      "@id": "CHANGELOG.md",
+      "@type": "File",
+      "description": "Information on changes made to the pipeline"
+    },
+    {
+      "@id": "LICENSE",
+      "@type": "File",
+      "description": "The license - should be MIT"
+    },
+    {
+      "@id": "CODE_OF_CONDUCT.md",
+      "@type": "File",
+      "description": "The nf-core code of conduct"
+    },
+    {
+      "@id": "CITATIONS.md",
+      "@type": "File",
+      "description": "Citations needed when using the pipeline"
+    },
+    {
+      "@id": "modules.json",
+      "@type": "File",
+      "description": "Version information for modules from nf-core/modules"
+    },
+    {
+      "@id": "docs/usage.md",
+      "@type": "File",
+      "description": "Usage documentation"
+    },
+    {
+      "@id": "docs/output.md",
+      "@type": "File",
+      "description": "Output documentation"
+    },
+    {
+      "@id": ".nf-core.yml",
+      "@type": "File",
+      "description": "nf-core configuration file, configuring template features and linting rules"
+    },
+    {
+      "@id": ".pre-commit-config.yaml",
+      "@type": "File",
+      "description": "Configuration file for pre-commit hooks"
+    },
+    {
+      "@id": ".prettierignore",
+      "@type": "File",
+      "description": "Ignore file for prettier"
+    },
+    {
+      "@id": "https://nf-co.re/",
+      "@type": "Organization",
+      "name": "nf-core",
+      "url": "https://nf-co.re/"
+    }
+  ]
 }
