@@ -16,4 +16,4 @@ These are attributed thesis figures, not newly generated pipeline results. The p
 
 [pydeface-example.png](pydeface-example.png) contains six cartoon diagrams used in the repository README. Simplified sagittal and axial views illustrate anatomy before and after conceptual facial removal, with orange explanatory overlays. These AI-generated diagrams are not experimental data or pipeline output and are not to scale. See the [caption, provenance and limitations](synthetic-defacing-example.md).
 
-The first synthetic draft used Lorena Böhme's Figure 3.2 as a visual reference; the documentation version restyles synthetic drafts as deliberately simplified cartoons. No Hauser images were supplied to the image generator.
+The first synthetic draft used Lorena Böhme's Figure 3.2 as a visual reference; the documentation version restyles synthetic drafts as deliberately simplified cartoons. 
