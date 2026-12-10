@@ -367,7 +367,7 @@ Archive the commit, parameters/configuration, image identities, and reports. Con
 
 Contributors include [Luis Kuhn Cuellar](https://github.com/luiskuhn), [Mahnaz Azimi](https://github.com/mahnazazimi), [Carolin Schwitalla](https://github.com/CaroAMN), and [Lorena Böhme](https://github.com/loboehme1). This documentation draws on Böhme's 2026 master's thesis, _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_, and checks operational details against the current source. See [source notes and limitations](docs/pipeline.md#thesis-and-source-notes) and the [references below](#references).
 
-For bugs or questions, [open an issue](https://github.com/luiskuhn/neuromriprep/issues). See the [contribution guidelines](docs/CONTRIBUTING.md) and [MIT license](LICENSE).
+For bugs or questions, [open an issue](https://github.com/qbic-pipelines/neuromriprep/issues). See the [contribution guidelines](docs/CONTRIBUTING.md) and [MIT license](LICENSE).
 
 ## References
 
