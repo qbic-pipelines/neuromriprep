@@ -58,28 +58,6 @@ process {
     }
 }
 
-1. Complete the common [technical setup](usage.md): samplesheet, conversion configuration, ignore files, compatible scratch storage, and Apptainer.
-2. Configure all four defacer images and the rendering/metrics/detector environments. Their default SIF paths are institutional; the following additional `site.config` entries illustrate overrides (replace the paths).
-
-```groovy
-process {
-    withName: 'MRI_DEFACE' {
-        ext.container = '/srv/containers/mri_deface.sif'
-    }
-    withName: 'FSL_DEFACE' {
-        ext.container = '/srv/containers/fsl_deface.sif'
-    }
-    withName: 'AFNI_REFACER' {
-        ext.container = '/srv/containers/afni_refacer_pennlinc.sif'
-    }
-    withName: 'DEFACE_QC_RENDER|DEFACE_METRICS' {
-        ext.container = '/srv/containers/deface_benchmark.sif'
-    }
-    withName: 'DEFACE_DETECTOR' {
-        ext.container = '/srv/containers/deface_detector.sif'
-    }
-}
-```
 
 The production example already overrides `PYDEFACE`. MRI Deface requires its brain and face templates. The rendering/metrics image must satisfy imports in `assets/scripts/deface_qc_render.py` and `deface_metrics.py`; the detector needs Node.js and dependencies used by `mri_deface_detector.mjs`. The model files are included in `assets/mri-deface-detector/model_js/`. `MERGE_BENCHMARK` has no container directive: Python 3 and pandas must be available on its execution host, or supply an appropriate process `container` override for that task.
 
