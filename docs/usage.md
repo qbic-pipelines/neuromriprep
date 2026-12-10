@@ -74,7 +74,8 @@ For optional participant selection, use one subject label per line, such as `001
 
 ## 5. Configure images, resources, and reference data
 
-Create `site.config`. The following illustrates the actual `task.ext.container` override mechanism. Replace every `/srv` path with an existing, suitable image or reference directory. The helper image must contain Bash, jq, and GNU coreutils, the validator image must contain Bash and `bids-validator`, and each scientific image must expose the executable used in its module.
+Create `<site>.config`, where <site> stands for your institution or workgroup or any other recognizable name. This file sets the specific configurations for the piepline on your compute infrastructure. 
+The following illustrates how to set local container image paths. Replace for every process the path`/srv/[...]` at `ext.container =` with the actual path to the container image. 
 
 ```groovy
 process {
