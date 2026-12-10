@@ -4,9 +4,12 @@ template:
   author: luis, mahnaz, caro
   description: preprocessing neuro mri images
   force: false
-  is_nfcore: true
+  is_nfcore: false
   name: neuromriprep
-  org: nf-core
+  org: qbic-pipelines
   outdir: .
   skip_features: []
   version: 1.0.0dev
+
+lint:
+  files_unchanged: false
