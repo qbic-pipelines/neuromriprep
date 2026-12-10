@@ -72,6 +72,10 @@ outdir: /data/study/benchmark-results
 dcm2bids_config: /data/study/dcm2bids_config.json
 ## Review
 
-Check that every intended image has results for each method, inspect PNG comparisons, and read the per-image CSV before interpreting aggregate summaries. Review residual facial structure, brain preservation, and unexpected changes. The detector runs with threshold 0.5; its score is a model output, not a calibrated privacy guarantee. Quantitative image-change measures also cannot by themselves distinguish successful face removal from unwanted tissue removal.
+Under `/data/study/benchmark-results`, inspect:
+
+- `benchmark_defacing/qc/*.png`: compare original and defaced images for residual facial structure and unwanted tissue removal.
+- `benchmark_defacing/metrics/benchmark_per_subject_method.csv`: check completeness and individual results before interpreting `benchmark_defacing/summary/benchmark_summary_by_method.csv`.
+- `benchmark_defacedet/defacedet/<method>/*.deface_qc.json` and `*.deface_qc_pass.txt`: detector scores and decisions at the wrapper's threshold of **0.5**. The thesis's subsequent analysis used **0.85**, which is not the runtime default.
 
 Böhme's thesis combined visual inspection, image-change metrics, and automated detection, finding disagreement between detector classifications and manual judgments. Its findings concern the evaluated dataset and software environment; evaluate your own acquisitions rather than choosing a method solely from that ranking. See [thesis notes](pipeline.md#thesis-and-source-notes) and [published outputs and publication caveats](output.md#benchmark-outputs).
