@@ -2,7 +2,8 @@
 
 ## 1. Prepare the execution environment
 
-Use a Linux machine or HPC environment with Nextflow >=25.04.0, a compatible Java installation, Apptainer on compute-node `PATH`, and access to the study's container images. The current workflow is adapted to local SIF images; it is not a Docker-only quick start. Obtain images and study configuration from your site maintainer. This repository does not provide portable builds of all custom images.
+To run qbic-pipelines/neuromriprep on your machine or HPC environment, check if the necessary tools are installed:
+
 
 Check the installed tools:
 
