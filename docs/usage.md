@@ -180,7 +180,6 @@ Inspect resolved process overrides. This checks configuration resolution, not av
 
 ## Standalone application diagnostics
 
-The [integrated container guide](prototype-notes.md#standalone-container-guide-retained-from-the-prototype) includes the precursor’s applicable technical instructions directly in this repository: image preparation, DICOM layout, conversion, validation and field-map repair, individual/project MRIQC, participant-level fMRIPrep, and PyDeface execution. Commands are adapted to the current code and use separate scratch outputs. Use them to diagnose an application; use the staged Nextflow guide for production orchestration.
 
 ## Operational parameter reference
 
