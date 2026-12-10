@@ -72,7 +72,7 @@ Ignoring a path prevents its validation; allowlisting a warning accepts a report
 
 For optional participant selection, use one subject label per line, such as `001` or `sub-001`. Use plain labels with no comments to work across all three selectors. MRIQC alone additionally supports comments and whitespace-separated labels. The historic `vpn` parameter name means a participant list, not a network VPN.
 
-## 5. Configure images, resources, and reference data
+## 4. Configure images, resources, and reference data
 
 Create `<site>.config`, where <site> stands for your institution or workgroup or any other recognizable name. This file sets the specific configurations for the piepline on your compute infrastructure. 
 The following illustrates how to set local container image paths. Replace for every process the path`/srv/[...]` at `ext.container =` with the actual path to the container image. 
