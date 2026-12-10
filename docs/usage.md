@@ -32,7 +32,7 @@ git rev-parse HEAD
 
 Record the commit, parameters, site configuration, and image checksums with your study. Run the following examples from the repository root because the ignore-list paths are resolved relative to the launch directory. Do not use `-profile test` or `test_full` as validation of an MRI installation: these are inherited template configurations.
 
-## 3. Prepare the samplesheet and conversion mapping
+## 2. Prepare the samplesheet and conversion mapping
 
 Create `samplesheet.csv` (one row per DICOM participant/session directory):
 
