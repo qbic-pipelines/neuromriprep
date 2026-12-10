@@ -51,7 +51,7 @@ results/
 
 `anat` contains structural images; `func` contains BOLD time series and any single-band references; `fmap` contains distortion-correction acquisitions; `dwi` contains diffusion images and gradient files. This abbreviated tree is not a complete BIDS test dataset (for example, the field-map acquisition may need additional files). Conversion of DWI does not imply diffusion preprocessing: no dedicated diffusion-analysis branch is wired into this workflow.
 
-Unlike the prototype’s illustrative tree, the current merge does not create `participants.tsv`, a dataset README, or a `sourcedata/` copy of the DICOM inputs. Retain source data and curate study-level metadata separately.
+The current merge does not create `participants.tsv`, a dataset README, or a `sourcedata/` copy of the DICOM inputs. Retain source data and curate study-level metadata separately.
 
 ## Diagnostics that remain in the work directory
 

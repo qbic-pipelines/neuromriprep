@@ -65,7 +65,7 @@ process AFNI_REFACER {
           -input "!{nifti}"
           -mode_deface
           -prefix "$out_file"
-          -overwrite 
+          -overwrite
         )
 
     if [[ "$no_images_opt" == "true" ]]; then

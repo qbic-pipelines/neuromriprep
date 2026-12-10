@@ -6,7 +6,7 @@
 # This script was created by Ann-Christin Kimmig and reviewed by Bernd Kardatzki for the IRTG2804 projects.
 # It runs MRIQC on a given dataset using MRIQC 25.0.0rc0 in Apptainer/Singularity
 #
-# The script: 
+# The script:
 # - Creates output for each subject with data quality measures. Additionally, logfiles of processing are produced. /log_mriqc contains a short overview of settings and any warnings or errors.
 # - Performs multi-core (NPROCS) and multi-threaded (OMP_THREADS) processing for efficient data analysis (please adjust, if needed).
 # - NPROC and OMP_THREADS can be set via the command line before running this script using: "export NPROCS=X" and "export OMP_THREADS=X".
@@ -133,7 +133,7 @@ PARTICIPANT_LABELS_STR="${PARTICIPANT_LABELS[@]}"
 
 echo "Running MRIQC on all (selected) subjects"
 
-# Process each subject in the input directory with MRIQC using Apptaineroptional 
+# Process each subject in the input directory with MRIQC using Apptaineroptional
 # optional: --participant-label, processes only participants in vpn_list.txt, if provided
 # --no-sub: Prevents report uploads to MRIQC's online dashboard, -v: some more detailed logging
 # --verbose-reports: Saves additional processing reports

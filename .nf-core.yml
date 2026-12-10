@@ -10,7 +10,6 @@ template:
   outdir: .
   skip_features: []
   version: 1.0.0dev
-
 lint:
   files_unchanged: false
   nextflow_config: false

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
 
 ISSUE_RE = re.compile(r"\[(WARNING|ERROR)\]\s+([A-Z0-9_]+)\b(.*)")
-FILELINE_RE = re.compile(r"^\s*(/[^ \t]+)") 
+FILELINE_RE = re.compile(r"^\s*(/[^ \t]+)")
 
 def split_codes_line(line: str) -> Optional[str]:
     # Allow "WARNING:CODE" or just "CODE"
@@ -271,4 +271,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
