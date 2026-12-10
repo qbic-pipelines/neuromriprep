@@ -5,7 +5,6 @@
 Use a Linux machine or HPC environment with Nextflow >=25.04.0, compatible Java, and an enabled container runtime. The IRTG clinical deployment uses `-profile irtg` with locally approved SIF images and Apptainer. The generic `-profile apptainer` remains available as a compatible alias. The `docker` profile is an alternative for sites using Docker; see image configuration below.
 
 Check the installed tools:
-To run qbic-pipelines/neuromriprep on your machine or HPC environment, check if the necessary tools are installed:
 
 ```bash
 java -version
@@ -33,7 +32,7 @@ git rev-parse HEAD
 
 Record the commit, parameters, site configuration, and image checksums with your study. Run the following examples from the repository root because the ignore-list paths are resolved relative to the launch directory. Do not use `-profile test` or `test_full` as validation of an MRI installation: these are inherited template configurations.
 
-## 2. Prepare the samplesheet and conversion mapping
+## 3. Prepare the samplesheet and conversion mapping
 
 Create `samplesheet.csv` (one row per DICOM participant/session directory):
 
@@ -54,7 +53,7 @@ Use a study-specific dcm2bids JSON file mapping your scanner series to BIDS data
 
 Run a small representative participant/session first. For repeated sessions of one subject, resolve the [fMRIPrep duplicate-task limitation](pipeline.md#current-development-limitations) before launching full preprocessing.
 
-## 3. Create required local policy files
+## 4. Create required local policy files
 
 Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
 
@@ -73,7 +72,7 @@ Ignoring a path prevents its validation; allowlisting a warning accepts a report
 
 For optional participant selection, use one subject label per line, such as `001` or `sub-001`. Use plain labels with no comments to work across all three selectors. MRIQC alone additionally supports comments and whitespace-separated labels. The historic `vpn` parameter name means a participant list, not a network VPN.
 
-## 4. Configure images, resources, and reference data
+## 5. Configure images, resources, and reference data
 
 Container choices are configured by pipeline parameters and mapped centrally to Nextflow processes in `conf/modules.config`. The IRTG SIF paths below are defaults. To use different images, save only the needed overrides in a parameter file, such as `site-containers.yaml`, and pass it with `-params-file`. Replace `/srv` paths with images available on every execution node.
 
@@ -174,7 +173,6 @@ apptainer exec /srv/containers/bidsvalidator_bash.sif bash -c 'command -v bids-v
 Also inspect a representative validation log: [bids_gate.py](../assets/scripts/bids_gate.py) recognizes textual `[ERROR] CODE` and `[WARNING] CODE` entries. A version check alone does not verify compatibility with that parser. Record image checksums and actual tool versions; the MRIQC wrappers now query the executable version at runtime, while SIF filenames alone are not authoritative version records. These examples were checked against documentation/source, not executed with containers here.
 
 ## 6. Create a parameter file
-## 5. Create a parameter file
 
 Create `bids_filter.json` containing `{}` for an unrestricted filter, or supply a study-reviewed fMRIPrep BIDS filter. The repository's default `assets/empty_bids_filter.json` is absent, so an explicit file is required.
 
@@ -204,22 +202,15 @@ deface_tool: pydeface
 Null participant lists select all available participants for that branch. They also override missing repository defaults. The FreeSurfer license and filter are needed when fMRIPrep is enabled. The default defacer is `pydeface`; other production choices are `mri_deface`, `fsl_deface`, and `afni_refacer`, each requiring its own process image override. `mri_deface` additionally requires its brain/face template files inside the image or an accessible bind mount.
 
 Use `-params-file` or `--parameter value` for pipeline parameters and `-c` for process/executor configuration. Nextflow options use a single hyphen. Do not treat the old sequencing schema as a current parameter reference.
-## 6. Install and run the pipeline
+## Operational parameter reference
 
-You can run the pipeline online by using the parameter file:
+Example production invocation:
+
 ```bash
-nextflow -c site.config config . -profile irtg -flat > resolved.config.txt
+nextflow run . -profile irtg -c site.config -params-file params.yaml
 ```
 
-Inspect resolved process overrides. This checks configuration resolution, not availability of images, correctness of input data, or success of the pipeline. Follow the [production workflow guide](production_workflow_guide.md) for the actual commands and review checkpoints.
-
-## Operational parameter reference
-nextflow run qubic-pipelines/neuromriprep \
--params-file <params.yaml>
--profile <apptainer/docker/..>
--c <site.config>
--r <version>
-#### Parameters
+### Parameters
 
 | Parameter                                                  | Default / effect                                                                                                                        |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -239,24 +230,18 @@ nextflow run qubic-pipelines/neuromriprep \
 ## 7. Validate configuration and run in stages
 
 ```bash
-nextflow -c site.config config . -profile apptainer -flat > resolved.config.txt
+nextflow -c site.config config . -profile irtg -flat > resolved.config.txt
 ```
 
 Inspect resolved process overrides. This checks configuration resolution, not availability of images, correctness of input data, or success of the pipeline. Follow the [production workflow guide](production_workflow_guide.md) for the actual commands and review checkpoints.
-
-## Standalone application diagnostics
-
-
-## Operational parameter reference
-
 
 ## Troubleshooting and reproducibility
 
 | Symptom                                               | Check / action                                                                                                 |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Missing `assets/input_pipeline` file                  | Create the required policies and explicitly set participant list paths or nulls.                               |
-| Missing SIF or `apptainer: command not found`         | Verify compute-node paths and runtime; MRIQC group has a fixed SIF path.                                       |
-| `cp` reports reflink unsupported                      | Move the work directory to compatible storage; the merge has no ordinary-copy fallback.                        |
+| Missing SIF or `apptainer: command not found`         | Verify the selected `*_container` parameter, image availability, and runtime on compute nodes.                                       |
+| `cp` reports reflink unsupported                      | The merge falls back to ordinary copies when reflinks are unavailable; verify free scratch capacity.                        |
 | No downstream tasks despite successful exit           | Inspect `bids_qc_summary.txt`, validator log, stop/skip flags, and selection lists.                            |
 | Missing fMRIPrep filter/license/templates             | Supply explicit paths; do not use institutional aliases on another site.                                       |
 | Missing participant outputs                           | Check `.nextflow.log`, trace and task logs; ignored fMRIPrep failures can leave incomplete results.            |
