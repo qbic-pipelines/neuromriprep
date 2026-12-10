@@ -383,12 +383,10 @@
             "default": "pydeface"
         },
         "bids_qc_script": {
-            "type": "string",
-            "default": "assets/scripts/bids_gate.py"
+            "type": "string"
         },
         "bids_qc_allowlist": {
-            "type": "string",
-            "default": "assets/input_pipeline/bidsval_allowlist.txt"
+            "type": "string"
         },
         "bids_qc_helpers": {
             "type": "string"
