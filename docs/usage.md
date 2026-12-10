@@ -109,35 +109,6 @@ process {
 }
 ```
 
-For a scheduler, additionally configure your site's executor, queue/account and storage mounts in this file. Without an executor override, tasks run locally. Verify absolute input, scratch, image, and reference paths are accessible on compute nodes.
-See example configurations (here)[https://nf-co.re/configs/m3c]
-
-Most declared `*_container` parameters in `nextflow.config` are **not wired into modules**; passing `--fmriprep_container`, for example, does not change `FMRIPREP`'s image. Use the process overrides above. MRIQC is an exception: its participant wrapper calls `apptainer run` using `--mriqc_container`, while its group wrapper hard-codes `/nic/sw/IRTG/sif/mriqc_25.0.0rc0.sif`. Your site must make that group image available at that path, or the wrapper must be changed before running MRIQC elsewhere. A process container override does not replace that embedded command argument.
-
-fMRIPrep requires a valid FreeSurfer license and a populated TemplateFlow cache accessible at `ext.templateflow_host` (bound to `/templateflow`). Obtain the license through FreeSurfer and prepare the references required by the selected output spaces. The default license and TemplateFlow paths are institutional. `ses01`/`ses02` filter aliases also resolve to institutional paths: provide your own JSON filter instead.
-
-### Container preparation and checks
-
-For the clinical-network constraints, offline provisioning checklist and portable Docker limitations, see [deployment environments](deployment.md). Public-registry pulls below belong on an IT-approved connected preparation system, not inside the restricted clinical execution network.
-
-The prototype’s image-building notes are useful for setup, but its full image set is historical. For dcm2bids, the current default still uses 3.2.0; its [versioned upstream documentation](https://unfmontreal.github.io/Dcm2Bids/3.2.0/how-to/container/) provides this pull pattern:
-
-```bash
-mkdir -p /data/study/containers
-apptainer pull /data/study/containers/dcm2bids_3.2.0.sif docker://unfmontreal/dcm2bids:3.2.0
-apptainer exec /data/study/containers/dcm2bids_3.2.0.sif dcm2bids --help
-```
-
-Set the corresponding `ext.container` path in `site.config`. This prepares the conversion image only; helper, QC, preprocessing, and defacing images still need separate configuration.
-
-The current validator executes a Bash task script and calls `bids-validator` directly. Do not assume the prototype’s `validator_1.14.13.sif` is interchangeable with `bidsvalidator_bash.sif`. Check a candidate image before using it:
-
-```bash
-apptainer exec /srv/containers/bidsvalidator_bash.sif bash -c 'command -v bids-validator && bids-validator --version'
-```
-
-Also inspect a representative validation log: [bids_gate.py](../assets/scripts/bids_gate.py) recognizes textual `[ERROR] CODE` and `[WARNING] CODE` entries. A version check alone does not verify compatibility with that parser. Record image checksums and actual tool versions; the MRIQC wrappers currently write a fixed version string, and SIF filenames are not authoritative version records. These examples were checked against documentation/source, not executed with containers here.
-
 ## 6. Create a parameter file
 
 Create `bids_filter.json` containing `{}` for an unrestricted filter, or supply a study-reviewed fMRIPrep BIDS filter. The repository's default `assets/empty_bids_filter.json` is absent, so an explicit file is required.
