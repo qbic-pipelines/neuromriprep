@@ -50,15 +50,6 @@ These are example filenames, not bundled images or verified version identifiers.
 The rendering/metrics and detector images must provide the dependencies described in the [benchmark setup guide](docs/benchmark.md#setup-and-execution). `MERGE_BENCHMARK` runs Python 3 with pandas on its execution host because it has no container directive; install those there or set a suitable `container` for that process. Add your site's executor and storage settings for HPC. The example allows one task **per defacer** concurrently, not one task for the entire workflow.
 
 
-## Synthetic diagrams of MRI images
-
-![Synthetic diagrams of MRI images: cartoon sagittal and axial views before and after conceptual facial removal, with orange overlays. Not experimental data; not to scale.](docs/images/pydeface-example.png)
-
-**Synthetic diagrams of MRI images.** Panels **A–C** illustrate a sagittal view and **D–F** an axial view. Columns show schematic anatomy before facial removal, after removal, and with the illustrative removal region highlighted in orange. These simplified, AI-generated cartoon diagrams explain the concept of defacing; they are **not experimental data or pipeline output**. Orange is not a computed PyDeface mask or a measured voxelwise difference. The diagrams are not to scale.
-
-This branch applies defacing to anatomical images, not functional images or field maps. Actual outputs require whole-volume review for residual identifying features and unintended tissue removal. These diagrams do not demonstrate anonymization efficacy or mask transfer to other modalities.
-
-[Figure caption, provenance and limitations](docs/images/synthetic-defacing-example.md).
 
 ## Step-by-step technical guide
 
