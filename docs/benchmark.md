@@ -20,7 +20,43 @@ Follow the common [environment setup](#1-check-prerequisites-and-clone-the-pipel
 project,dicom_dir
 STUDY,/data/study/dicom/STUDY_001_S01
 STUDY,/data/study/dicom/STUDY_002_S01
-For a dedicated `benchmark.config`, minimal parameter file, and end-to-end commands, follow the [README benchmark walkthrough](../README.md#defacing-benchmark). The instructions below show the alternative of extending an existing production configuration.
+### 2. Configure the benchmark environment
+
+Save `benchmark.config`, replacing the paths with compatible images available on your execution environment:
+
+```groovy
+process {
+    withName: 'DCM2BIDS_CONFIG|DCM2BIDS_POSTPROC|MERGE_BIDS_DATASET|BIDSIGNORE' {
+        ext.container = '/srv/containers/docker-curl-jq.sif'
+    }
+    withName: 'DCM2BIDS' {
+        ext.container = '/srv/containers/dcm2bids_3.2.0.sif'
+    }
+    withName: 'BIDS_VALIDATOR' {
+        ext.container = '/srv/containers/bidsvalidator_bash.sif'
+    }
+    withName: 'PYDEFACE' {
+        ext.container = '/srv/containers/pydeface_3.0.sif'
+    }
+    withName: 'MRI_DEFACE' {
+        ext.container = '/srv/containers/mri_deface.sif'
+    }
+    withName: 'FSL_DEFACE' {
+        ext.container = '/srv/containers/fsl_deface.sif'
+    }
+    withName: 'AFNI_REFACER' {
+        ext.container = '/srv/containers/afni_refacer_pennlinc.sif'
+    }
+    withName: 'DEFACE_QC_RENDER|DEFACE_METRICS' {
+        ext.container = '/srv/containers/deface_benchmark.sif'
+    }
+    withName: 'DEFACE_DETECTOR' {
+        ext.container = '/srv/containers/deface_detector.sif'
+    }
+    withName: 'PYDEFACE|MRI_DEFACE|FSL_DEFACE|AFNI_REFACER' {
+        maxForks = 1
+    }
+}
 
 1. Complete the common [technical setup](usage.md): samplesheet, conversion configuration, ignore files, compatible scratch storage, and Apptainer.
 2. Configure all four defacer images and the rendering/metrics/detector environments. Their default SIF paths are institutional; the following additional `site.config` entries illustrate overrides (replace the paths).
