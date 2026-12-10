@@ -49,7 +49,7 @@ STUDY,/data/dicom/STUDY_002_S01
 
 The parser splits the **basename** on `_`: the second component is the subject; the third is searched for `S` followed by digits. `STUDY_001_S01` becomes `sub-001/ses-01`. Missing subject becomes `unknown`; missing/unrecognized session falls back to `01`. These fallbacks can silently mislabel data, so validate names before running. Do not prefix the subject component with `sub-`, and avoid underscores inside the study prefix. The two-component name `IRTG01_S01` is not equivalent: it would be parsed with subject `S01`.
 
-Use a study-specific dcm2bids JSON file mapping your scanner series to BIDS datatypes, suffixes, entities, and field-map associations. A generic config cannot safely infer those choices. The workflow expects a `descriptions` array and modifies `B0FieldIdentifier`/`B0FieldSource` values containing `_fmap` with session suffixes. Review those edits and the study-specific postprocessing described in [pipeline architecture](pipeline.md) against your acquisition protocol.
+Use a study-specific dcm2bids JSON file mapping your scanner series to BIDS datatypes, suffixes, entities, and field-map associations. A generic config cannot safely infer those choices. The workflow expects a `descriptions` array and modifies `B0FieldIdentifier`/`B0FieldSource` values containing `_fmap` with session suffixes. Review the exact [acquisition-specific conversion edits and postprocessing](pipeline.md#acquisition-specific-conversion-and-postprocessing) against your acquisition protocol.
 
 Run a small representative participant/session first. For repeated sessions of one subject, resolve the [fMRIPrep duplicate-task limitation](pipeline.md#current-development-limitations) before launching full preprocessing.
 
@@ -174,7 +174,7 @@ Also inspect a representative validation log: [bids_gate.py](../assets/scripts/b
 
 ## 6. Create a parameter file
 
-Create `bids_filter.json` containing `{}` for an unrestricted filter, or supply a study-reviewed fMRIPrep BIDS filter. The repository's default `assets/empty_bids_filter.json` is absent, so an explicit file is required.
+The optional `fmriprep_bids_filter` selects which BIDS files fMRIPrep queries for each participant, using its JSON/PyBIDS filter format. It can restrict acquisitions by entities such as task or suffix; it does not change the assembled BIDS dataset or replace the separate participant allowlist. With the default `null` value, the pipeline uses the shipped empty filter at `assets/input_pipeline/empty_bids_filter.json` (`{}`), which leaves fMRIPrep's BIDS queries unrestricted. Set the parameter to a study-reviewed JSON file to restrict those queries. The legacy `ses01` and `ses02` values resolve to institutional filter paths and should only be used where those files exist. See the [fMRIPrep BIDS filter documentation](https://fmriprep.org/en/stable/usage.html#options-for-filtering-bids-queries).
 
 Create `params.yaml`, replacing all example paths:
 

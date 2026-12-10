@@ -195,7 +195,7 @@ All rows form one study dataset. Start small, avoid duplicate participant/sessio
 
 Obtain a reviewed `dcm2bids_config.json` for your scanner protocol. Its `descriptions` array defines series matching, BIDS entities, and field-map associations. Check the pipeline’s [session-specific field-map edits and postprocessing](docs/pipeline.md#production-stages) against your acquisitions.
 
-For fMRIPrep, provide a valid FreeSurfer `license.txt` and `bids_filter.json` (`{}` for unrestricted input, or a reviewed acquisition filter). The default filter is absent; the `ses01`/`ses02` aliases use institutional paths.
+For fMRIPrep, provide a valid FreeSurfer `license.txt`. The default BIDS filter is the included empty JSON (`{}`), which allows unrestricted BIDS queries; set `fmriprep_bids_filter` to a study-reviewed JSON file to select a subset of acquisitions. The `ses01`/`ses02` aliases resolve to institutional paths.
 
 ### 4. Create the local validation policies
 
