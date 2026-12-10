@@ -5,7 +5,12 @@
   </picture>
 </h1>
 
-**neuromriprep** is a modular **Nextflow DSL2 workflow for converting, validating, quality-assessing, preprocessing, and defacing human structural and functional MRI data**. Developed for the IRTG 2804 research setting, it integrates established neuroimaging applications with study-specific acquisition mappings, metadata transformations, and quality-control policies. Its scientific contribution is a reproducible processing framework that connects scanner-derived DICOM data to organized BIDS datasets, image-quality reports, preprocessing derivatives, and separately published defaced anatomical images. A complementary benchmark workflow evaluates alternative defacing methods on matched inputs. The implementation and its initial evaluation are described in [Böhme's thesis (PDF)](assets/Master_Thesis_neuromriprep_LorenaBoehme.pdf).
+- [![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+- [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
+[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
+- [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
+
+**qbic-pipelines/neuromriprep** is a modular Nextflow pipeline for preprocessing and defacing human structural and functional MRI data.  It integrates established neuroimaging tools that convert scanner-derived DICOM data to organized BIDS datasets, assess image quality, and separately publish defaced anatomical images. A complementary benchmark workflow evaluates different defacing methods on provided inputs. The implementation and its initial evaluation are described in [Böhme's thesis (PDF)](assets/Master_Thesis_neuromriprep_LorenaBoehme.pdf).
 
 ## Pipeline production workflow
 
