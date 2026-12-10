@@ -10,7 +10,10 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["input", "outdir"],
+            "required": [
+                "input",
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -58,7 +61,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -109,7 +119,10 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": ["boolean", "string"],
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
                     "description": "Display the help message.",
                     "hidden": true
                 },
@@ -264,7 +277,10 @@
             "description": "Container image for MRIQC group-level processing."
         },
         "mriqc_container": {
-            "type": ["string", "null"],
+            "type": [
+                "string",
+                "null"
+            ],
             "description": "Optional shared MRIQC container override; when set, it takes precedence over the participant- and group-specific parameters."
         },
         "fmriprep_container": {
@@ -368,11 +384,11 @@
         },
         "bids_qc_script": {
             "type": "string",
-            "default": "/home/lorena/neuromriprep/neuromriprep/assets/scripts/bids_gate.py"
+            "default": "assets/scripts/bids_gate.py"
         },
         "bids_qc_allowlist": {
             "type": "string",
-            "default": "/home/lorena/neuromriprep/neuromriprep/assets/input_pipeline/bidsval_allowlist.txt"
+            "default": "assets/input_pipeline/bidsval_allowlist.txt"
         },
         "bids_qc_helpers": {
             "type": "string"
@@ -382,6 +398,19 @@
         },
         "force_dcm2bids": {
             "type": "boolean"
+        },
+        "dcm2bids_output_patch_vpn": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "default": null,
+            "description": "Optional participant-list file that enables the predefined DICOM-to-BIDS field-map output patch."
+        },
+        "ignore_fmriprep_fail": {
+            "type": "boolean",
+            "default": true,
+            "description": "Retry an fMRIPrep failure once and then ignore it when true; terminate the workflow after a failure when false."
         }
     }
 }
