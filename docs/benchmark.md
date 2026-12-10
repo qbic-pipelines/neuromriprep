@@ -61,17 +61,15 @@ process {
 
 The production example already overrides `PYDEFACE`. MRI Deface requires its brain and face templates. The rendering/metrics image must satisfy imports in `assets/scripts/deface_qc_render.py` and `deface_metrics.py`; the detector needs Node.js and dependencies used by `mri_deface_detector.mjs`. The model files are included in `assets/mri-deface-detector/model_js/`. `MERGE_BENCHMARK` has no container directive: Python 3 and pandas must be available on its execution host, or supply an appropriate process `container` override for that task.
 
-3. Launch a small benchmark first, with separate output and work directories:
+3. Execute and resume
 
-```bash
-nextflow run . -profile apptainer -c site.config -params-file params.yaml \
-  --mode benchmark_defacing --input /data/study/benchmark_samplesheet.csv \
-  --outdir /data/study/benchmark-results \
-  -work-dir /scratch/neuromriprep-benchmark-work
-```
+Save `benchmark_params.yaml`:
 
-Reuse the same command with `-resume` after correcting inputs or setup. The mode override replaces `mode: production` from the shared parameter file. The benchmark runs all four methods regardless of production stop/skip flags.
-
+```yaml
+mode: benchmark_defacing
+input: /data/study/benchmark_samplesheet.csv
+outdir: /data/study/benchmark-results
+dcm2bids_config: /data/study/dcm2bids_config.json
 ## Review
 
 Check that every intended image has results for each method, inspect PNG comparisons, and read the per-image CSV before interpreting aggregate summaries. Review residual facial structure, brain preservation, and unexpected changes. The detector runs with threshold 0.5; its score is a model output, not a calibrated privacy guarantee. Quantitative image-change measures also cannot by themselves distinguish successful face removal from unwanted tissue removal.
