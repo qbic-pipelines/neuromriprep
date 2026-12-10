@@ -140,7 +140,15 @@ deface_tool: pydeface
 Null participant lists select all available participants for that branch. They also override missing repository defaults. The FreeSurfer license and filter are needed when fMRIPrep is enabled. The default defacer is `pydeface`; other production choices are `mri_deface`, `fsl_deface`, and `afni_refacer`, each requiring its own process image override. `mri_deface` additionally requires its brain/face template files inside the image or an accessible bind mount.
 
 Use `-params-file` or `--parameter value` for pipeline parameters and `-c` for process/executor configuration. Nextflow options use a single hyphen. Do not treat the old sequencing schema as a current parameter reference.
+## 6. Install and run the pipeline
 
+You can run the pipeline online by using the parameter file:
+```bash
+nextflow run qubic-pipelines/neuromriprep \
+-params-file <params.yaml>
+-profile <apptainer/docker/..>
+-c <site.config>
+-r <version>
 #### Parameters
 
 | Parameter                                                  | Default / effect                                                                                                                        |
