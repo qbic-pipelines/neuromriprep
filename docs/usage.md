@@ -53,7 +53,7 @@ Use a study-specific dcm2bids JSON file mapping your scanner series to BIDS data
 
 Run a small representative participant/session first. For repeated sessions of one subject, resolve the [fMRIPrep duplicate-task limitation](pipeline.md#current-development-limitations) before launching full preprocessing.
 
-## 4. Create required local policy files
+## 3. Create required local policy files
 
 These files are not shipped and their directory is Git-ignored. Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
 
