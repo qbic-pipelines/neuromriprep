@@ -5,6 +5,7 @@
 Use a Linux machine or HPC environment with Nextflow >=25.04.0, compatible Java, and an enabled container runtime. The IRTG clinical deployment uses `-profile irtg` with locally approved SIF images and Apptainer. The generic `-profile apptainer` remains available as a compatible alias. The `docker` profile is an alternative for sites using Docker; see image configuration below.
 
 Check the installed tools:
+To run qbic-pipelines/neuromriprep on your machine or HPC environment, check if the necessary tools are installed:
 
 ```bash
 java -version
@@ -32,7 +33,7 @@ git rev-parse HEAD
 
 Record the commit, parameters, site configuration, and image checksums with your study. Run the following examples from the repository root because the ignore-list paths are resolved relative to the launch directory. Do not use `-profile test` or `test_full` as validation of an MRI installation: these are inherited template configurations.
 
-## 3. Prepare the samplesheet and conversion mapping
+## 2. Prepare the samplesheet and conversion mapping
 
 Create `samplesheet.csv` (one row per DICOM participant/session directory):
 
@@ -47,15 +48,15 @@ STUDY,/data/dicom/STUDY_002_S01
 | `project`   | Study label carried in metadata. Rows are merged into one dataset, not separated into project outputs.                                         |
 | `dicom_dir` | Absolute path to an existing directory containing that acquisition's DICOM files. Use paths without whitespace for the current shell wrappers. |
 
-The parser splits the **basename** on `_`: the second component is the subject; the third is searched for `S` followed by digits. `STUDY_001_S01` becomes `sub-001/ses-01`. Missing subject becomes `unknown`; missing/unrecognized session falls back to `01`. These fallbacks can silently mislabel data, so validate names before running. Do not prefix the subject component with `sub-`, and avoid underscores inside the study prefix. The two-component name `IRTG01_S01` is not equivalent: it would be parsed with subject `S01`.
+The file directoryparser splits the **basename** on `_` where the second component is the subject and the third is searched for `S` followed by digits.`STUDY_001_S01` becomes `sub-001/ses-01`. Missing subject becomes `unknown`; missing/unrecognized session falls back to `01`. These fallbacks can silently mislabel data, so validate names before running. Do not prefix the subject component with `sub-`, and avoid underscores inside the study prefix. The two-component name `IRTG01_S01` is not equivalent: it would be parsed with subject `S01`.
 
 Use a study-specific dcm2bids JSON file mapping your scanner series to BIDS datatypes, suffixes, entities, and field-map associations. A generic config cannot safely infer those choices. The workflow expects a `descriptions` array and modifies `B0FieldIdentifier`/`B0FieldSource` values containing `_fmap` with session suffixes. Review those edits and the study-specific postprocessing described in [pipeline architecture](pipeline.md) against your acquisition protocol.
 
 Run a small representative participant/session first. For repeated sessions of one subject, resolve the [fMRIPrep duplicate-task limitation](pipeline.md#current-development-limitations) before launching full preprocessing.
 
-## 4. Create required local policy files
+## 3. Create required local policy files
 
-These files are not shipped and their directory is Git-ignored. Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
+Create empty files for a new checkout, then add only study-reviewed exceptions (do not overwrite an existing study policy):
 
 ```bash
 mkdir -p assets/input_pipeline
@@ -72,7 +73,7 @@ Ignoring a path prevents its validation; allowlisting a warning accepts a report
 
 For optional participant selection, use one subject label per line, such as `001` or `sub-001`. Use plain labels with no comments to work across all three selectors. MRIQC alone additionally supports comments and whitespace-separated labels. The historic `vpn` parameter name means a participant list, not a network VPN.
 
-## 5. Configure images, resources, and reference data
+## 4. Configure images, resources, and reference data
 
 Container choices are configured by pipeline parameters and mapped centrally to Nextflow processes in `conf/modules.config`. The IRTG SIF paths below are defaults. To use different images, save only the needed overrides in a parameter file, such as `site-containers.yaml`, and pass it with `-params-file`. Replace `/srv` paths with images available on every execution node.
 
@@ -127,6 +128,8 @@ The complete process-to-parameter mapping is:
 The optional shared `mriqc_container` overrides both MRIQC-specific parameters when set. The defaults shown in the table correspond to the full paths in `nextflow.config` and are also documented in `nextflow_schema.json`.
 
 For resources, references, and scheduler settings, use `site.config`; container selection no longer needs a `process.ext.container` override. For example:
+Create `<site>.config`, where <site> stands for your institution or workgroup or any other recognizable name. This file sets the specific configurations for the piepline on your compute infrastructure. 
+The following illustrates how to set local container image paths. Replace for every process the path`/srv/[...]` at `ext.container =` with the actual path to the container image. 
 
 ```groovy
 process {
@@ -171,6 +174,7 @@ apptainer exec /srv/containers/bidsvalidator_bash.sif bash -c 'command -v bids-v
 Also inspect a representative validation log: [bids_gate.py](../assets/scripts/bids_gate.py) recognizes textual `[ERROR] CODE` and `[WARNING] CODE` entries. A version check alone does not verify compatibility with that parser. Record image checksums and actual tool versions; the MRIQC wrappers now query the executable version at runtime, while SIF filenames alone are not authoritative version records. These examples were checked against documentation/source, not executed with containers here.
 
 ## 6. Create a parameter file
+## 5. Create a parameter file
 
 Create `bids_filter.json` containing `{}` for an unrestricted filter, or supply a study-reviewed fMRIPrep BIDS filter. The repository's default `assets/empty_bids_filter.json` is absent, so an explicit file is required.
 
@@ -200,9 +204,9 @@ deface_tool: pydeface
 Null participant lists select all available participants for that branch. They also override missing repository defaults. The FreeSurfer license and filter are needed when fMRIPrep is enabled. The default defacer is `pydeface`; other production choices are `mri_deface`, `fsl_deface`, and `afni_refacer`, each requiring its own process image override. `mri_deface` additionally requires its brain/face template files inside the image or an accessible bind mount.
 
 Use `-params-file` or `--parameter value` for pipeline parameters and `-c` for process/executor configuration. Nextflow options use a single hyphen. Do not treat the old sequencing schema as a current parameter reference.
+## 6. Install and run the pipeline
 
-## 7. Validate configuration and run in stages
-
+You can run the pipeline online by using the parameter file:
 ```bash
 nextflow -c site.config config . -profile irtg -flat > resolved.config.txt
 ```
@@ -210,6 +214,12 @@ nextflow -c site.config config . -profile irtg -flat > resolved.config.txt
 Inspect resolved process overrides. This checks configuration resolution, not availability of images, correctness of input data, or success of the pipeline. Follow the [production workflow guide](production_workflow_guide.md) for the actual commands and review checkpoints.
 
 ## Operational parameter reference
+nextflow run qubic-pipelines/neuromriprep \
+-params-file <params.yaml>
+-profile <apptainer/docker/..>
+-c <site.config>
+-r <version>
+#### Parameters
 
 | Parameter                                                  | Default / effect                                                                                                                        |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -225,6 +235,20 @@ Inspect resolved process overrides. This checks configuration resolution, not av
 | `fmriprep_bids_filter`, `fmriprep_fs_license`              | Explicit filter JSON and license paths.                                                                                                 |
 | `ignore_fmriprep_fail`                                     | Default `true` retries once then ignores failures; use `false` to terminate on failure.                                                 |
 | `deface_tool`                                              | Production defacer; does not select benchmark methods.                                                                                  |
+
+## 7. Validate configuration and run in stages
+
+```bash
+nextflow -c site.config config . -profile apptainer -flat > resolved.config.txt
+```
+
+Inspect resolved process overrides. This checks configuration resolution, not availability of images, correctness of input data, or success of the pipeline. Follow the [production workflow guide](production_workflow_guide.md) for the actual commands and review checkpoints.
+
+## Standalone application diagnostics
+
+
+## Operational parameter reference
+
 
 ## Troubleshooting and reproducibility
 
