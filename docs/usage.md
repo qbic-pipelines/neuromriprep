@@ -170,6 +170,23 @@ Null participant lists select all available participants for that branch. They a
 
 Use `-params-file` or `--parameter value` for pipeline parameters and `-c` for process/executor configuration. Nextflow options use a single hyphen. Do not treat the old sequencing schema as a current parameter reference.
 
+#### Parameters
+
+| Parameter                                                  | Default / effect                                                                                                                        |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                                                     | `production` or `benchmark_defacing`.                                                                                                   |
+| `input`, `dcm2bids_config`, `outdir`                       | Provide explicit study paths; repository defaults are not usable study examples.                                                        |
+| `stop_bidsval`, `stop_mriqc`, `stop_fmriprep`              | All default to `true`; see the checkpoint truth table.                                                                                  |
+| `skip_mriqc`, `skip_fmriprep`                              | Default `false`; skipping can bypass a stop condition.                                                                                  |
+| `enforce_bidsqc_gate`                                      | Default `true`; false reports the gate but lets production branches proceed.                                                            |
+| `bids_qc_allowlist`, `bids_qc_helpers`                     | Warning policy and optional helper text for the gate.                                                                                   |
+| `force_dcm2bids`                                           | Default `false`; enables the converter's force option, not a global Nextflow cache reset.                                               |
+| `dcm2bids_output_patch_vpn`                                | Optional production-only participant list activating the predefined field-map patch; inspect `bin/dcm2bids_output_patch.py` before use. |
+| `mriqc_vpn_file`, `fmriprep_vpn_file`, `pydeface_vpn_file` | Separate branch participant selectors; do not restrict initial conversion.                                                              |
+| `fmriprep_bids_filter`, `fmriprep_fs_license`              | Explicit filter JSON and license paths.                                                                                                 |
+| `ignore_fmriprep_fail`                                     | Default `true` retries once then ignores failures; use `false` to terminate on failure.                                                 |
+| `deface_tool`                                              | Production defacer; does not select benchmark methods.                                                                                  |
+
 ## 7. Validate configuration and run in stages
 
 ```bash
