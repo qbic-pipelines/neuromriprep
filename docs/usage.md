@@ -110,6 +110,7 @@ process {
 ```
 
 For a scheduler, additionally configure your site's executor, queue/account and storage mounts in this file. Without an executor override, tasks run locally. Verify absolute input, scratch, image, and reference paths are accessible on compute nodes.
+See example configurations (here)[https://nf-co.re/configs/m3c]
 
 Most declared `*_container` parameters in `nextflow.config` are **not wired into modules**; passing `--fmriprep_container`, for example, does not change `FMRIPREP`'s image. Use the process overrides above. MRIQC is an exception: its participant wrapper calls `apptainer run` using `--mriqc_container`, while its group wrapper hard-codes `/nic/sw/IRTG/sif/mriqc_25.0.0rc0.sif`. Your site must make that group image available at that path, or the wrapper must be changed before running MRIQC elsewhere. A process container override does not replace that embedded command argument.
 
