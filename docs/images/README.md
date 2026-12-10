@@ -2,7 +2,7 @@
 
 The following images were extracted from the embedded image objects of the supplied thesis PDF at their original pixel dimensions. They have not been redrawn or altered; page text and captions are not part of these embedded images. Context and attribution accompany each use.
 
-**Source:** Lorena Böhme (2026), _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_. Master's thesis in Bioinformatics, University of Tübingen, title-page date 23 July 2026. Supplied file: `Master_Thesis_neuromriprep_LorenaBoehme.pdf`. No public thesis URL or DOI is assumed.
+**Source:** Lorena Böhme (2026), _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_. Master's thesis in Bioinformatics, University of Tübingen, title-page date 23 July 2026. Supplied file: `Master_Thesis_neuromriprep_LorenaBoehme.pdf`.
 
 | Asset                                                   | Thesis figure | Printed page / PDF page | Original dimensions | Use                                    |
 | ------------------------------------------------------- | ------------- | ----------------------- | ------------------- | -------------------------------------- |
