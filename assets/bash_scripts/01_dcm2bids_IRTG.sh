@@ -7,7 +7,7 @@
 # It automates the conversion of DICOM files to BIDS format using dcm2bids 3.2.0 with Apptainer.
 #
 # The script:
-# - Defines a function to explain usage of 01_dcm2bids_IRTG.sh called from command line and parses the parameters. 
+# - Defines a function to explain usage of 01_dcm2bids_IRTG.sh called from command line and parses the parameters.
 # - Iterates through subject session folders in the input directory.
 # - Extracts subject and session information from folder names.
 # - Modifies a JSON configuration file dynamically per session to adjust `B0FieldIdentifier` and `B0FieldSource`.
@@ -30,11 +30,11 @@
 # We want to be called directly by name to be able to call "exit" without shutting down our shell
 [[ "${BASH_SOURCE[0]}" != "${0}" ]] && { echo "Please don't source but execute me !"; return; }
 
-# Path to the Apptainer (Singularity) image used for processing  
+# Path to the Apptainer (Singularity) image used for processing
 APPTAINER_IMG="/nic/sw/IRTG/sif/dcm2bids_3.2.0.sif"
 [[ -f $APPTAINER_IMG ]] || { echo "$APPTAINER_IMG not found!"; exit 1; }
 # Preset defaults
-FORCE_REPROCESSING=false 
+FORCE_REPROCESSING=false
 CONFIG_PATH="/nic/sw/IRTG/scripts/config_dcm2bids"  # Path to folder containing the config file
 CONFIG_NAME="config_IRTG.json" # This config file works for all IRTG projects and does not need to be altered
 
@@ -59,8 +59,8 @@ while getopts ":fhc:o:" OPT; do
         h ) Usage; exit 1 ;;
         # Option -o: Set OUTPUT_DIR to the provided argument
         o ) OUTPUT_DIR=$OPTARG ; echo "Setting output directory: $OUTPUT_DIR"  ;;
-        # Option -c: Validate the config file (if exists), and set CONFIG_PATH and CONFIG_NAME. 
-        c ) 
+        # Option -c: Validate the config file (if exists), and set CONFIG_PATH and CONFIG_NAME.
+        c )
             if [ -f "$OPTARG" ]; then
                 CONFIG_PATH=$(dirname "$(realpath "$OPTARG")")
                 CONFIG_NAME=$(basename "$(realpath "$OPTARG")")
@@ -95,7 +95,7 @@ fi
 LOG_DIR="${OUTPUT_DIR:=${INPUT_DIR%/*}}/logs_dcm2bids"
 
 # Ensure output and log directory exist, only creates them if not already there
-mkdir -p "$OUTPUT_DIR" "$LOG_DIR" 
+mkdir -p "$OUTPUT_DIR" "$LOG_DIR"
 
 # Create logfile
 LOGFILE="${LOG_DIR}/dcm2bids_log_$(date +"%Y-%m-%d-%H-%M").log"
@@ -112,7 +112,7 @@ echo "" | tee -a "$LOGFILE"
 
 for folder in "$INPUT_DIR"/*; do
     echo "$folder"
-    if [ -d "$folder" ]; then  
+    if [ -d "$folder" ]; then
         subject=$(basename "$folder" | cut -d '_' -f 2)
         sesStr=$(basename "$folder" | cut -d '_' -f 3)
         ses=$(echo "$sesStr" | grep -oP '(?<=S)\d+')
@@ -120,7 +120,7 @@ for folder in "$INPUT_DIR"/*; do
         [ -z "$ses" ] && ses="01"
         session_label="ses-$(printf '%02d' "$ses")"
         echo "Processing participant: sub-${subject}, session: $session_label" | tee -a "$LOGFILE"
-		
+
 		# Session-specific config files created for correct assignment of fmaps to bold using B0FieldSource and B0FieldIdentifier
         temp_config="$CONFIG_PATH/$CONFIG_NAME"
         modified_config="$CONFIG_PATH/modified_IRTG_${session_label}_config.json"  # One config per session
@@ -195,7 +195,7 @@ for folder in "$INPUT_DIR"/*; do
                 echo "Warning: No _bold.json files found for sub-${subject}, session: $session_label" | tee -a "$LOGFILE"
             fi
 
-            # Then delete and move dwi files to make BIDS compatible 
+            # Then delete and move dwi files to make BIDS compatible
             # Define paths
             fmap_dir="$OUTPUT_DIR/sub-${subject}/${session_label}/fmap"
             dwi_dir="$OUTPUT_DIR/sub-${subject}/${session_label}/dwi"
@@ -232,10 +232,10 @@ for folder in "$INPUT_DIR"/*; do
 
 			# Report that process is finished and log with date and time
             echo "$(date +'%Y-%m-%d %H:%M:%S') - Post-processing completed: ${subject}, session: $session_label" | tee -a "$LOGFILE"
-            echo "" | tee -a "$LOGFILE"	
+            echo "" | tee -a "$LOGFILE"
         fi
     else
         echo "$folder is not a directory" | tee -a "$LOGFILE"
-        echo "" | tee -a "$LOGFILE"	
+        echo "" | tee -a "$LOGFILE"
     fi
 done

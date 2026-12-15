@@ -10,7 +10,6 @@ These AI-generated diagrams are **not experimental data, acquired MRI, or pipeli
 
 Created with the built-in image generation tool. An initial synthetic draft used Lorena Böhme's thesis Figure 3.2 (`thesis-pydeface-example.png`) as a visual reference. Subsequent versions edited only synthetic drafts. The current version deliberately replaces realistic scan texture with flat grayscale cartoon shapes and simplified outlines. No Hauser images were supplied to the generator.
 
-Reference: Lorena Böhme, *neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data*, MSc thesis, University of Tübingen, Figure 3.2.
+Reference: Lorena Böhme, _neuromriprep: A Nextflow Pipeline for Reproducible Preprocessing and Anonymization for Functional MRI Data_, MSc thesis, University of Tübingen, Figure 3.2.
 
 The in-image title and bottom conceptual-diagram label were removed for a cleaner layout; the synthetic origin and limitations remain stated in this caption and the repository README.
-

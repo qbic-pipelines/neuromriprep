@@ -58,7 +58,7 @@ workflow BIDSING {
     /*
      * Step 3.1: patch output for selective patients
      */
-    
+
     if (params.dcm2bids_output_patch_vpn) {
 
     ch_b0field_patch_vpn = Channel.value(
@@ -80,7 +80,7 @@ workflow BIDSING {
     /*
      * Step 3.2: postprocess BIDS output
      */
-    
+
     DCM2BIDS_POSTPROC(ch_bids_for_postproc)
 
     emit:

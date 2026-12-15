@@ -5,9 +5,9 @@
 # This script was created by Ann-Christin Kimmig (and Fani Lohrmann) for the IRTG2804 projects.
 # It runs PyDeface on a given dataset using pydeface_2.0.0 in Apptainer/Singularity
 #
-# The script: 
+# The script:
 # - Uses the NIfTI format anatomical scans in the 'anat' subfolder of a BIDsed dataset
-# - Creates: - the defaced anatomical NIfTIs (defaced_*.nii.gz) of each subject/session. 
+# - Creates: - the defaced anatomical NIfTIs (defaced_*.nii.gz) of each subject/session.
 # 			 - logfiles in 'INPUT_DIR/derivatives/deface/logs' containing a short overview of settings and any warnings or errors.
 # - Performs multi-threaded (OMP_THREADS) processing for efficient data analysis (please adjust, if needed).
 # - OMP_THREADS can be set via the command line before running this script using: "export OMP_THREADS=X".
@@ -31,7 +31,7 @@
 [[ "${BASH_SOURCE[0]}" != "${0}" ]] && { echo "Please don't source but execute me!"; return; }
 
 # Singularity and FreeSurfer settings
-APPTAINER_IMG="/nic/sw/IRTG/sif/pydeface_2.0.0.sif" 
+APPTAINER_IMG="/nic/sw/IRTG/sif/pydeface_2.0.0.sif"
 
 # Default values (can be overridden)
 : ${OMP_THREADS:=8}
@@ -56,7 +56,7 @@ function Usage(){
 # Parsing input arguments ":ht:o:v:f:ls:"
 while getopts ":ht:o:v:" OPT; do
     case $OPT in
-        # Option -h: Show usage and exit		
+        # Option -h: Show usage and exit
         h ) Usage; exit 0 ;;
         # Option -t: Adapt number of threads per process
         t ) OMP_THREADS="$OPTARG" ;;
@@ -90,7 +90,7 @@ fi
 LOG_DIR="$OUTPUT_DIR/logs"
 
 # Create necessary directories
-mkdir -p "$OUTPUT_DIR" "$LOG_DIR" 
+mkdir -p "$OUTPUT_DIR" "$LOG_DIR"
 
 # Check if vpn.txt exists and read subject list
 PARTICIPANT_LABELS=()
@@ -157,4 +157,4 @@ for subject in $PARTICIPANT_LABELS_STR; do
                   2> >(tee >(grep -i -e "warning" -e "error" >> "$LOG_DIR/$(basename "$subject_dir")_$(basename "$session_dir")_$(date +"%Y-%m-%d-%H-%M")_err.log") >&2)
          done
     done
-done		    
+done

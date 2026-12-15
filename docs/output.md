@@ -51,7 +51,7 @@ results/
 
 `anat` contains structural images; `func` contains BOLD time series and any single-band references; `fmap` contains distortion-correction acquisitions; `dwi` contains diffusion images and gradient files. This abbreviated tree is not a complete BIDS test dataset (for example, the field-map acquisition may need additional files). Conversion of DWI does not imply diffusion preprocessing: no dedicated diffusion-analysis branch is wired into this workflow.
 
-Unlike the prototype’s illustrative tree, the current merge does not create `participants.tsv`, a dataset README, or a `sourcedata/` copy of the DICOM inputs. Retain source data and curate study-level metadata separately.
+The current merge does not create `participants.tsv`, a dataset README, or a `sourcedata/` copy of the DICOM inputs. Retain source data and curate study-level metadata separately.
 
 ## Diagnostics that remain in the work directory
 
@@ -66,7 +66,7 @@ Locate a task from its work hash in `.nextflow.log` or an enabled trace, then in
 
 ## Enable execution reports
 
-Timeline, report, trace and DAG are disabled in `nextflow.config`. To collect them, append these options to a run command using an existing report directory:
+The execution report, timeline, trace and HTML DAG are enabled by default. Nextflow writes them on the host, so their generation does not depend on packages inside task containers. The files are placed in `pipeline_info/` under the output directory with a run-specific timestamp in each filename. To choose another location or name, append these options to the `nextflow run` command:
 
 ```bash
 mkdir -p run-reports
@@ -77,7 +77,7 @@ mkdir -p run-reports
 # -with-dag run-reports/pipeline_dag.html
 ```
 
-Use separate filenames/directories for each invocation to retain staged-run history. The template's automated completion reports and validated samplesheet publication are not active, so do not expect `params.json`, `samplesheet.valid.csv`, or a MultiQC report to appear automatically. Preserve your submitted parameter file yourself.
+HTML or DOT output for `-with-dag` does not need an external renderer; exporting to PNG, SVG, or PDF requires Graphviz in the host Nextflow environment. If a report still fails, retain the Nextflow launch log and version information: a missing package inside an unrelated task image does not explain a Nextflow-side report-generation failure. Use separate filenames/directories for each invocation when overriding defaults to retain staged-run history. The template's automated completion reports and validated samplesheet publication are not active, so do not expect `params.json`, `samplesheet.valid.csv`, or a MultiQC report to appear automatically. Preserve your submitted parameter file yourself.
 
 ## Benchmark outputs
 
