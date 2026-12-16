@@ -11,6 +11,8 @@ Initial release of nf-core/neuromriprep, created with the [nf-core](https://nf-c
 
 ### `Fixed`
 
+- Set the Docker profile registry default to Docker Hub so unqualified image references resolve correctly; other container profiles retain their existing defaults.
+
 ### `Dependencies`
 
 ### `Deprecated`
