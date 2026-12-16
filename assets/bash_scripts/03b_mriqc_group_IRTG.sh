@@ -6,7 +6,7 @@
 # This script was created by Ann-Christin Kimmig and reviewed by Bernd Kardatzki for the IRTG2804 projects.
 # It runs MRIQC on a given dataset using MRIQC 25.0.0rc0 in Apptainer/Singularity
 #
-# The script: 
+# The script:
 # - Creates a group overview and statistics of data quality. Helps to identify outliers.
 #
 # How to use:

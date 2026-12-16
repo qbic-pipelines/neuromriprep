@@ -56,7 +56,7 @@ workflow FMRIPREP_PARTICIPANTS {
 
     def ch_bids_filter = bf_path \
         ? Channel.value(file(bf_path)) \
-        : Channel.value(file("${projectDir}/assets/empty_bids_filter.json"))
+        : Channel.value(file("${projectDir}/assets/input_pipeline/empty_bids_filter.json"))
 
     // FreeSurfer license from input/ default
     def ch_fs_license = Channel.value(file(params.fmriprep_fs_license))

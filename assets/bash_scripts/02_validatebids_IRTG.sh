@@ -9,7 +9,7 @@
 # The script:
 # - ensures that the .bidsignore file is present in the input directory,
 # - updates .bidsorgnore with the necessary items from the IGNORE_LIST,
-# - deletes items from .bidsignore, if added to the DELETE_LIST 
+# - deletes items from .bidsignore, if added to the DELETE_LIST
 #
 # How to use:
 # For helper function explaining possible arguments/parameters for processing: ./02_validatebids_IRTG.sh -h
